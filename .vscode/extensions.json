@@ -1,0 +1,7 @@
+{
+	"recommendations": [
+		"svelte.svelte-vscode", // Support de Svelte
+		"bradlc.vscode-tailwindcss", // Support de Tailwind CSS
+		"esbenp.prettier-vscode" // Formatage du code ( ysgm lcode)
+	]
+}

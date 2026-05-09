@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm list:*)",
+      "Bash(npm run:*)",
+      "Bash(node -e ':*)",
+      "Bash(xargs grep *)",
+      "Bash(npx svelte-kit *)",
+      "Bash(npx tsc *)",
+      "Bash(node --input-type=module)",
+      "Bash(2>&1)",
+      "Bash(node -e ' *)",
+      "PowerShell(docker-compose -f \"C:\\\\Users\\\\DELL\\\\Downloads\\\\PFE\\\\infracode-main\\\\docker-compose.yml\" up --build 2>&1)",
+      "PowerShell(docker-compose -f \"C:\\\\Users\\\\DELL\\\\Downloads\\\\PFE\\\\infracode-main\\\\docker-compose.yml\" down -v)",
+      "PowerShell(docker-compose -f \"C:\\\\Users\\\\DELL\\\\Downloads\\\\PFE\\\\infracode-main\\\\docker-compose.yml\" up --build -d 2>&1)",
+      "Bash(node -e \"const pkg = require\\('./node_modules/lucide-svelte/package.json'\\); console.log\\(pkg.version\\)\")",
+      "Bash(node -e \"const lu = require\\('./node_modules/lucide-svelte'\\); const icons = ['Cylinder','ScanLine','Boxes','ArrowRightLeft','Shuffle','ShieldAlert','ShieldCheck']; icons.forEach\\(i => console.log\\(i, !!lu[i]\\)\\)\")",
+      "Bash(grep -iE \"^\\(Cylinder|ScanLine|Scan|Boxes|Box|ArrowRightLeft|Shuffle|ShieldAlert|ShieldCheck|ZapOff|Network|Activity|FileText|Package|HardDrive|FolderOpen|Database|Globe|Lock|Radio|TrendingUp|Server|GitBranch\\)\\\\.svelte$\")",
+      "Bash(xargs -I{} basename {} .svelte)",
+      "Bash(grep -E \"^\\(arrow-right-left|shield-alert|shield-check|scan-line|folder-open|file-text|hard-drive|trending-up|git-branch|zap-off|cylinder\\)$\")",
+      "Bash(grep -v \".d.ts\\\\|\\\\.js$\")",
+      "Bash(grep \"\\\\.svelte$\")",
+      "Bash(sed 's/\\\\.svelte//')",
+      "Bash(grep -E \"^\\(cylinder|scan-line|boxes|arrow-right-left\\)$\")",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\DELL\\\\Downloads\\\\PFE\\\\infracode-main\\\\src\" -Recurse -Directory)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\DELL\\\\Downloads\\\\PFE\\\\infracode-main\" -Recurse -Force)",
+      "Bash(Select-Object -First 20)"
+    ]
+  }
+}

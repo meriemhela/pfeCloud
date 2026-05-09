@@ -1,0 +1,49 @@
+version: '3.9'
+
+services:
+  # ─────────────────────────────────────
+  #  PostgreSQL Database
+  # ─────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: infracode_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-infracode}
+      POSTGRES_USER:     ${POSTGRES_USER:-infracode}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-infracode_secret}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-infracode} -d ${POSTGRES_DB:-infracode}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────
+  #  SvelteKit Application
+  # ─────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: infracode_app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL:    postgresql://${POSTGRES_USER:-infracode}:${POSTGRES_PASSWORD:-infracode_secret}@postgres:5432/${POSTGRES_DB:-infracode}
+      SESSION_SECRET:  ${SESSION_SECRET:-change_this_in_production_min_32_chars}
+      NODE_ENV:        ${NODE_ENV:-production}
+      PORT:            3000
+      HOST:            0.0.0.0
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+    driver: local

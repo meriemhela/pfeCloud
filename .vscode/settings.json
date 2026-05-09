@@ -1,0 +1,34 @@
+{
+	"files.associations": { // Tous les fichiers .css doivent être interprétés comme du Tailwind CSS
+		"*.css": "tailwindcss"
+	},
+	"sqltools.connections": [// Configuration des connexions pour SQLTools, un outil de gestion de bases de données dans VS Code
+		{
+			"mysqlOptions": {
+				"authProtocol": "default", // Protocole d'authentification pour MySQL
+				"enableSsl": "Disabled"// SSL désactivé pour la connexion MySQL
+			},
+			"ssh": "Disabled", // SSH désactivé pour la connexion MySQL
+			"previewLimit": 50,// Limite de prévisualisation des résultats de requêtes SQL
+			"server": "localhost",// Adresse du serveur de base de données MySQL
+			"port": 3307,// Port de connexion pour MySQL
+			"driver": "MySQL",// Type de base de données (MySQL)
+			"name": "My SQL",// Nom de la connexion pour MySQL
+			"database": "test-bdd",// Nom de la base de données MySQL à laquelle se connecter
+			"username": "root",// Nom d'utilisateur pour la connexion MySQL
+			"password": "",// Mot de passe pour la connexion MySQL
+			"connectionTimeout": 30// Délai d'attente pour la connexion MySQL en secondes
+		},
+		{
+			"ssh": "Disabled",// SSH désactivé pour la connexion PostgreSQL
+			"previewLimit": 50,// Limite de prévisualisation des résultats de requêtes SQL
+			"server": "localhost",// Adresse du serveur de base de données PostgreSQL
+			"port": 5432,// Port de connexion pour PostgreSQL
+			"driver": "PostgreSQL",// Type de base de données (PostgreSQL)
+			"name": "infracode", // Nom de la connexion pour PostgreSQL
+			"database": "infracode",// Nom de la base de données PostgreSQL à laquelle se connecter
+			"username": "infracode",// Nom d'utilisateur pour la connexion PostgreSQL
+			"password": "infracode_secret" // Mot de passe pour la connexion PostgreSQL
+		}
+	]
+}

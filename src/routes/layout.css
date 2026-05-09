@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+/* ─── Brand Theme ──────────────────────────────────────────── */
+@theme {
+	--color-brand:       #B9182F;
+	--color-brand-dark:  #9e1628;
+	--color-brand-light: #d42040;
+	--color-brand-50:    #fff1f3;
+	--color-brand-100:   #ffe0e5;
+
+	--color-sidebar:     #B9182F;
+	--color-sidebar-txt: rgba(255,255,255,0.75);
+
+	--font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ─── Base ─────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+body {
+	font-family: var(--font-sans);
+	background-color: #f5f6fa;
+	color: #1e1e2e;
+	margin: 0;
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: #f1f1f1; }
+::-webkit-scrollbar-thumb  { background: #ccc; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #B9182F; }
+
+/* ─── Code blocks ──────────────────────────────────────────── */
+pre, code {
+	font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+	font-size: 0.82rem;
+}
+
+/* ─── Transitions ──────────────────────────────────────────── */
+.transition-default {
+	transition: all 0.15s ease;
+}
