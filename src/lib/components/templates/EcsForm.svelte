@@ -637,7 +637,7 @@
 			<!-- Data Disks -->
 			<div class="pt-2 border-t border-dashed border-gray-200">
 				<div class="flex items-center justify-between mb-2">
-					<p class="text-xs font-medium text-gray-500">Data Disks</p>
+					<p class="text-xs font-medium text-gray-600">Data Disks</p>
 					<button
 						type="button"
 						onclick={addDisk}
@@ -646,7 +646,6 @@
 						<Plus size={12} /> Add Disk
 					</button>
 				</div>
-
 				{#each s.data_disks as disk, i}
 					<div class="flex gap-2 items-end mb-2">
 						<div class="flex-1">
