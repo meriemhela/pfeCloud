@@ -1,3 +1,5 @@
+import { FIXED_REGION_ID } from './cloud-region.js';
+
 export interface SecurityGroupRule {
 	ip_protocol: string;
 	port_range: string;
@@ -65,7 +67,7 @@ export function defaultSecurityGroupForm(): SecurityGroupFormState {
 		description: 'Security group managed by InfraCode',
 		organization: '',
 		resource_set: '',
-		region: 'dz-algiers-djezzy',
+		region: FIXED_REGION_ID,
 		vpc_template_id: '',
 		vpc_ref: null,
 		inbound_rules: [

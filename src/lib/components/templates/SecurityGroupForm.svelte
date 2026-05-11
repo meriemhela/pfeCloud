@@ -2,7 +2,7 @@
 	import { Shield, MapPin, Plus, Trash2, AlertTriangle } from 'lucide-svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import TextareaField from '$lib/components/ui/TextareaField.svelte';
-	import { FIXED_REGION_ID } from '$lib/utils/cloud-region.js';
+	import { FIXED_REGION_ID, matchesDjezzyCloudRegion } from '$lib/utils/cloud-region.js';
 	import {
 		defaultSecurityGroupForm,
 		generateSecurityGroupJson,
@@ -30,8 +30,7 @@
 	let s = $state<SecurityGroupFormState>({ ...defaultSecurityGroupForm(), ...(initialState ?? {}) });
 
 	const vpcOptions = $derived(
-		// Legacy compatibility: some saved templates accidentally stored zone in `region`.
-		vpcTemplates.filter((v) => !!v.resource_logical_name && (v.region === FIXED_REGION_ID || v.region === 'dz-algiers-djezzy-d01'))
+		vpcTemplates.filter((v) => !!v.resource_logical_name && matchesDjezzyCloudRegion(v.region))
 	);
 
 	$effect(() => {
@@ -62,12 +61,12 @@
 			vpc_cidr_block: selected.vpc_cidr_block,
 			organization: selected.organization ?? '',
 			resource_set: selected.resource_set ?? '',
-			region: selected.region ?? 'dz-algiers-djezzy'
+			region: selected.region ?? FIXED_REGION_ID
 		} satisfies SecurityGroupVpcRef;
 
 		s.organization = s.vpc_ref.organization;
 		s.resource_set = s.vpc_ref.resource_set;
-		s.region = 'dz-algiers-djezzy';
+		s.region = selected.region ?? FIXED_REGION_ID;
 	}
 
 	function addRule() {

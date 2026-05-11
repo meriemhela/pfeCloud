@@ -3,6 +3,7 @@ import type { Template } from '$lib/types';
 import type { VpcTemplateSummary } from '$lib/utils/vpc-template.js';
 import type { SecurityGroupTemplateSummary } from '$lib/utils/security-group-template.js';
 import type { VSwitchTemplateSummary } from '$lib/utils/vswitch-template.js';
+import { FIXED_REGION_ID } from '$lib/utils/cloud-region.js';
 
 // ─── List ─────────────────────────────────────────────────────────────────────
 
@@ -192,7 +193,7 @@ export async function getVpcTemplatesByUser(userId: string): Promise<VpcTemplate
 			resource_logical_name: p.resource_logical_name ?? 'Vpc',
 			organization:          p.organization          ?? '',
 			resource_set:          p.resource_set          ?? '',
-			region:                p.region                ?? 'dz-algiers-djezzy',
+			region:                p.region                ?? FIXED_REGION_ID,
 			create_vswitch:        createVSwitch || true,
 			vswitch_name:          p.vswitch_name          ?? '',
 			vswitch_cidr_block:    vswitchCidr,
@@ -222,7 +223,7 @@ export async function getSecurityGroupTemplatesByUser(userId: string): Promise<S
 			vpc_ref: p.vpc_ref ?? null,
 			organization: p.organization ?? '',
 			resource_set: p.resource_set ?? '',
-			region: p.region ?? 'dz-algiers-djezzy'
+			region: p.region ?? FIXED_REGION_ID
 		};
 	});
 }
@@ -248,7 +249,7 @@ export async function getVSwitchTemplatesByUser(userId: string): Promise<VSwitch
 			zone_id: p.zone_id ?? '',
 			vswitch_cidr_block: p.vswitch_cidr_block ?? '',
 			vpc_ref: p.vpc_ref ?? null,
-			region: p.region ?? 'dz-algiers-djezzy',
+			region: p.region ?? FIXED_REGION_ID,
 			vpc_template_id: p.vpc_template_id ?? ''
 		};
 	});

@@ -22,7 +22,7 @@ import type { VSwitchFormState, VSwitchVpcRef, VSwitchTemplateRef } from '$lib/u
 import { generateSshKeyPair } from '$lib/server/ssh-keys.js';
 import { normalizeServiceType, checkServiceDependencies } from '$lib/config/serviceDependencies.js';
 import type { DependencyCheckResult } from '$lib/config/serviceDependencies.js';
-import { FIXED_REGION_ID } from '$lib/utils/cloud-region.js';
+import { FIXED_REGION_ID, FIXED_ZONE_ID } from '$lib/utils/cloud-region.js';
 
 export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const category = await getCategoryBySlug(params.category);
@@ -104,9 +104,6 @@ export const actions: Actions = {
 				errors.public_bandwidth = 'Bandwidth must be at least 1 Mbps.';
 			if (ecs.resource_logical_name && !/^[A-Za-z][A-Za-z0-9_]*$/.test(ecs.resource_logical_name))
 				errors.resource_logical_name = 'Must start with a letter; only letters, digits and _ allowed.';
-			if (!ecs.security_group_ref)
-				errors.security_group_id = 'Select a Security Group template before saving.';
-
 			if (Object.keys(errors).length > 0) return fail(422, { errors });
 
 			// Generate valid ROS JSON object + SSH key pair
@@ -383,7 +380,7 @@ function parseEcsFormData(fd: FormData): EcsFormState {
 		os_version:            str('os_version'),
 		image_id:              str('image_id'),
 		security_hardening:    bool('security_hardening'),
-		system_disk_category:  str('system_disk_category', 'cloud_essd'),
+		system_disk_category:  str('system_disk_category', 'cloud_sperf'),
 		system_disk_size:      int('system_disk_size', 40),
 		data_disks,
 		network_mode:          sel('network_mode', 'manual'),
@@ -419,7 +416,7 @@ function parseEipFormData(fd: FormData): EipFormState {
 		eip_name:              str('eip_name', 'pfe-eip'),
 		organization:          str('organization'),
 		resource_set:          str('resource_set'),
-		region:                'dz-algiers-djezzy',
+		region:                FIXED_REGION_ID,
 		bandwidth:             int('bandwidth', 5),
 		internet_charge_type:  sel('internet_charge_type', 'PayByBandwidth'),
 		quantity:              int('quantity', 1)
@@ -482,7 +479,7 @@ function parseSecurityGroupFormData(fd: FormData): SecurityGroupFormState {
 		description: str('sg_description'),
 		organization: str('organization'),
 		resource_set: str('resource_set'),
-		region: 'dz-algiers-djezzy',
+		region: FIXED_REGION_ID,
 		vpc_template_id: str('vpc_template_id'),
 		vpc_ref,
 		inbound_rules
@@ -515,7 +512,7 @@ function parseVSwitchFormData(fd: FormData): VSwitchFormState {
 		template_description:  str('description'),
 		vswitch_logical_name:  sanitizeVSwitchLogicalName(str('vswitch_logical_name', 'VSwitch')) || 'VSwitch',
 		vswitch_name:          str('vswitch_name'),
-		zone_id:               str('zone_id', 'dz-algiers-djezzy-d01'),
+		zone_id:               str('zone_id', FIXED_ZONE_ID),
 		vswitch_cidr_block:    str('vswitch_cidr_block'),
 		region:                FIXED_REGION_ID,
 		vpc_template_id:       str('vpc_template_id'),
@@ -553,7 +550,7 @@ function parseVpcFormData(fd: FormData): VpcFormState {
 		create_vswitch:        true,
 		vswitch_logical_name:  sanitizeVpcLogicalName(str('vswitch_logical_name', 'VSwitch')) || 'VSwitch',
 		vswitch_name:          str('vswitch_name',          'pfe-vswitch-test'),
-		zone_id:               str('zone_id',               'dz-algiers-djezzy-d01'),
+		zone_id:               str('zone_id',               FIXED_ZONE_ID),
 		vswitch_cidr_block:    str('vswitch_cidr_block'),
 		tags
 	};

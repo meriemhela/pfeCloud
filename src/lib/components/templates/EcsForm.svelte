@@ -1,20 +1,20 @@
 <script lang="ts">
 	import {
 		FileText, CreditCard, Cpu, Monitor, HardDrive,
-		Network, Shield, Settings, Plus, Trash2, Eye, EyeOff, MapPin, Wand2, RefreshCw
+		Network, Shield, Settings, Plus, Trash2, Eye, EyeOff, Wand2, RefreshCw
 	} from 'lucide-svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import SelectField from '$lib/components/ui/SelectField.svelte';
 	import TextareaField from '$lib/components/ui/TextareaField.svelte';
 	import {
 		INSTANCE_FAMILIES, INSTANCE_TYPES, DISK_CATEGORIES,
-		OS_VERSIONS, IMAGE_IDS, defaultEcsForm, generateEcsJson, sanitizeLogicalName
+		OS_VERSIONS, IMAGE_IDS, 		defaultEcsForm, generateEcsJson, sanitizeLogicalName, coerceDjezzyInstanceTypeFormValue
 	} from '$lib/utils/ecs-template.js';
 	import type { EcsFormState } from '$lib/utils/ecs-template.js';
 	import type { VpcTemplateSummary, VpcTemplateRef } from '$lib/utils/vpc-template.js';
 	import type { SecurityGroupTemplateSummary, SecurityGroupTemplateRef } from '$lib/utils/security-group-template.js';
 	import type { VSwitchTemplateSummary, VSwitchTemplateRef } from '$lib/utils/vswitch-template.js';
-	import { FIXED_ZONE_ID, FIXED_REGION_ID } from '$lib/utils/cloud-region.js';
+	import { FIXED_REGION_ID, matchesDjezzyCloudRegion } from '$lib/utils/cloud-region.js';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 
@@ -49,10 +49,26 @@
 	});
 
 	// ── Derived ──────────────────────────────────────────────────────────────────
+	/** Djezzy Cloud only deploys ECS7K shapes — hide Alibaba-only families in the UI. */
+	let familiesForUi = $derived(
+		matchesDjezzyCloudRegion(FIXED_REGION_ID)
+			? INSTANCE_FAMILIES.filter((f) => f.value === 's7-k')
+			: INSTANCE_FAMILIES
+	);
 	let filteredTypes  = $derived(INSTANCE_TYPES.filter((t) => t.family === s.instance_family));
 	let instanceInfo   = $derived(INSTANCE_TYPES.find((t) => t.value === s.instance_type));
+
+	$effect(() => {
+		if (!matchesDjezzyCloudRegion(FIXED_REGION_ID)) return;
+		if (s.instance_family !== 's7-k') {
+			s.instance_family = 's7-k';
+		}
+		const types = INSTANCE_TYPES.filter((t) => t.family === s.instance_family);
+		if (types.length > 0 && !types.some((t) => t.value === s.instance_type)) {
+			s.instance_type = coerceDjezzyInstanceTypeFormValue(s.instance_type);
+		}
+	});
 	let osVersions     = $derived(OS_VERSIONS[s.os_type] ?? []);
-	let diskCategories = $derived(DISK_CATEGORIES.map((d) => d.label));
 
 	// Password must be 8-30 chars with at least 3 of: uppercase, lowercase, digits, symbols
 	function validatePassword(pwd: string): string {
@@ -112,7 +128,7 @@
 		s.image_id = IMAGE_IDS[version] ?? s.image_id;
 	}
 
-	function addDisk()           { s.data_disks.push({ category: 'cloud_essd', size: 100 }); }
+	function addDisk()           { s.data_disks.push({ category: 'cloud_sperf', size: 100 }); }
 	function removeDisk(i: number) { s.data_disks.splice(i, 1); }
 	function addTag()            { s.tags.push({ key: '', value: '' }); }
 	function removeTag(i: number)  { s.tags.splice(i, 1); }
@@ -154,7 +170,7 @@
 				vswitch_logical_name: t.vswitch_logical_name,
 				vswitch_name:         t.vswitch_name,
 				vswitch_cidr_block:   t.vswitch_cidr_block,
-				zone_id:              FIXED_ZONE_ID,
+				zone_id:              '',
 				vpc_ref:              null
 			} satisfies VSwitchTemplateRef;
 		} else if (s.vswitch_ref?.template_id?.startsWith('vpc:')) {
@@ -192,7 +208,7 @@
 					vswitch_logical_name: s.vpc_ref.vswitch_logical_name,
 					vswitch_name:         s.vpc_ref.vswitch_name,
 					vswitch_cidr_block:   s.vpc_ref.vswitch_cidr_block,
-					zone_id:              FIXED_ZONE_ID,
+					zone_id:              '',
 					vpc_ref:              null,
 					region:               FIXED_REGION_ID,
 					vpc_template_id:      s.vpc_ref.template_id
@@ -219,7 +235,7 @@
 				vswitch_logical_name: s.vpc_ref.vswitch_logical_name,
 				vswitch_name:         s.vpc_ref.vswitch_name,
 				vswitch_cidr_block:   s.vpc_ref.vswitch_cidr_block,
-				zone_id:              FIXED_ZONE_ID,
+				zone_id:              '',
 				vpc_ref:              null
 			} satisfies VSwitchTemplateRef;
 			return;
@@ -311,10 +327,6 @@
 		showPwd = true;
 	}
 
-	// Disk category value helper (SelectField needs string options matching displayed values)
-	function diskCatValue(label: string): string {
-		return DISK_CATEGORIES.find((d) => d.label === label)?.value ?? label;
-	}
 </script>
 
 <!-- Hidden inputs sent to server -->
@@ -364,7 +376,7 @@
 				<TextField
 					name="instance_name"
 					label="Instance Name"
-					placeholder="e.g. web-server-01"
+					placeholder="e.g. pfe-ecs-web-01"
 					bind:value={s.instance_name}
 					error={errors.instance_name}
 					required
@@ -373,7 +385,7 @@
 			<TextField
 				name="host_name"
 				label="Host Name"
-				placeholder="e.g. web-01"
+				placeholder="e.g. pfe-host-01"
 				bind:value={s.host_name}
 				hint="Hostname visible inside the OS"
 			/>
@@ -387,14 +399,6 @@
 			<span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Billing</span>
 		</div>
 		<div class="p-4 space-y-3">
-			<!-- Read-only region badge -->
-			<div class="flex items-center gap-2 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg">
-				<MapPin size={13} class="text-indigo-500 shrink-0" />
-				<span class="text-xs font-medium text-indigo-700">
-					Region: <span class="font-mono">dz-algiers-djezzy</span> (Algeria)
-				</span>
-			</div>
-
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 				<div>
 					<label for="billing_method" class="block text-sm font-medium text-gray-700 mb-1.5">
@@ -471,7 +475,7 @@
 						onchange={onFamilyChange}
 						class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
 					>
-						{#each INSTANCE_FAMILIES as fam}
+						{#each familiesForUi as fam}
 							<option value={fam.value}>{fam.label}</option>
 						{/each}
 					</select>
@@ -487,7 +491,12 @@
 						class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
 					>
 						{#each filteredTypes as t}
-							<option value={t.value}>{t.value}</option>
+							<option value={t.value}>
+								{t.rosType} — {t.vcpu} vCPU, {t.memory} GB
+								{#if t.priceDaMonth != null}
+									(~{t.priceDaMonth.toLocaleString('fr-DZ')} DA/mois)
+								{/if}
+							</option>
 						{/each}
 					</select>
 				</div>
@@ -748,12 +757,12 @@
 					</select>
 					{#if s.vswitch_ref}
 						<p class="mt-1.5 text-xs text-gray-500">
-							Zone: <span class="font-mono">{s.vswitch_ref.zone_id}</span>
-							— CIDR: <span class="font-mono">{s.vswitch_ref.vswitch_cidr_block}</span>
+							CIDR: <span class="font-mono">{s.vswitch_ref.vswitch_cidr_block}</span>
 						</p>
 					{/if}
 				{/if}
 			</div>
+
 			<!-- <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-dashed border-gray-200">
 				<TextField
 					name="vpc_id"

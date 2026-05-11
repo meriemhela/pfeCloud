@@ -13,6 +13,7 @@ import { generateVpcTemplate, sanitizeVpcLogicalName, isValidCidr } from '$lib/u
 import type { VpcFormState, VpcTemplateRef } from '$lib/utils/vpc-template.js';
 import type { SecurityGroupTemplateRef } from '$lib/utils/security-group-template.js';
 import type { VSwitchTemplateRef } from '$lib/utils/vswitch-template.js';
+import { FIXED_REGION_ID, FIXED_ZONE_ID } from '$lib/utils/cloud-region.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const template = await getTemplateById(params.id, locals.user!.id);
@@ -62,8 +63,6 @@ export const actions: Actions = {
 				errors.resource_logical_name = 'Must start with a letter; only letters, digits and _ allowed.';
 			if (ecs.network_mode === 'vpc_template' && !ecs.vpc_ref)
 				errors.network_mode = 'Select a VPC template before saving.';
-			if (!ecs.security_group_ref)
-				errors.security_group_id = 'Select a Security Group template before saving.';
 
 			if (Object.keys(errors).length > 0) return fail(422, { errors });
 
@@ -216,7 +215,7 @@ function parseEcsFormData(fd: FormData): EcsFormState {
 		os_version:            str('os_version'),
 		image_id:              str('image_id'),
 		security_hardening:    bool('security_hardening'),
-		system_disk_category:  str('system_disk_category', 'cloud_essd'),
+		system_disk_category:  str('system_disk_category', 'cloud_sperf'),
 		system_disk_size:      int('system_disk_size', 40),
 		data_disks,
 		network_mode:          sel('network_mode', 'vpc_template'),
@@ -259,7 +258,7 @@ function parseVpcFormData(fd: FormData): VpcFormState {
 		vpc_name:              str('vpc_name',              'pfe-vpc-test'),
 		organization:          str('organization'),
 		resource_set:          str('resource_set'),
-		region:                'dz-algiers-djezzy-d01',
+		region:                FIXED_REGION_ID,
 		cidr_mode:             sel('cidr_mode',             'recommended'),
 		vpc_cidr_block:        str('vpc_cidr_block'),
 		enable_ipv6:           bool('enable_ipv6'),
@@ -267,7 +266,7 @@ function parseVpcFormData(fd: FormData): VpcFormState {
 		create_vswitch:        bool('create_vswitch',       true),
 		vswitch_logical_name:  sanitizeVpcLogicalName(str('vswitch_logical_name', 'VSwitch')) || 'VSwitch',
 		vswitch_name:          str('vswitch_name',          'pfe-vswitch-test'),
-		zone_id:               str('zone_id',               'dz-algiers-djezzy-d01'),
+		zone_id:               str('zone_id',               FIXED_ZONE_ID),
 		vswitch_cidr_block:    str('vswitch_cidr_block'),
 		tags
 	};

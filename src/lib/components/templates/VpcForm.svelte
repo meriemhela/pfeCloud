@@ -7,6 +7,7 @@
 		isValidCidr, isCidrContained, sanitizeVpcLogicalName
 	} from '$lib/utils/vpc-template.js';
 	import type { VpcFormState } from '$lib/utils/vpc-template.js';
+	import { FIXED_REGION_ID, FIXED_ZONE_ID } from '$lib/utils/cloud-region.js';
 
 	let {
 		yaml = $bindable(''),
@@ -151,7 +152,7 @@
 			<div class="flex items-center gap-2 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg">
 				<MapPin size={13} class="text-indigo-500 shrink-0" />
 				<span class="text-xs font-medium text-indigo-700">
-					Region: <span class="font-mono">dz-algiers-djezzy</span> (Algeria)
+					Region: <span class="font-mono">{FIXED_REGION_ID}</span> (Algeria)
 				</span>
 			</div>
 		</div>
@@ -288,7 +289,7 @@
 				<TextField
 					name="zone_id"
 					label="Zone ID"
-					placeholder="e.g. dz-algiers-djezzy-d01"
+					placeholder={`e.g. ${FIXED_ZONE_ID}`}
 					bind:value={s.zone_id}
 					required
 				/>

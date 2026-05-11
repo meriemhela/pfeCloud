@@ -1,5 +1,9 @@
 import { FIXED_REGION_ID } from './cloud-region.js';
-import { INSTANCE_TYPES } from './ecs-template.js';
+import {
+	DJEZZY_DEFAULT_S7K_INSTANCE_TYPE,
+	normalizeDjezzySystemDiskCategory,
+	resolveDjezzyS7kInstanceType
+} from './ecs-template.js';
 
 export type EcsBillingType = 'PostPaid' | 'PrePaid';
 export type EcsLoginType = 'password' | 'keypair';
@@ -53,7 +57,7 @@ export function normalizeEcsConfig(config: Record<string, unknown>): EcsConfigMo
 			const d = (disk ?? {}) as Record<string, unknown>;
 			const iops = Number(d.iops);
 			return {
-				category: String(d.category ?? 'cloud_essd'),
+				category: normalizeDjezzySystemDiskCategory(String(d.category ?? 'cloud_sperf')),
 				size: Number(d.size ?? 100),
 				...(Number.isFinite(iops) && iops > 0 ? { iops } : {})
 			};
@@ -61,12 +65,9 @@ export function normalizeEcsConfig(config: Record<string, unknown>): EcsConfigMo
 		.filter((d) => d.size > 0)
 		.slice(0, 16);
 
-	// Djezzy Cloud only supports ECS7K instance types (ecs7k-*). If older templates
-	// contain other families (ecs.c7.*, ecs.g7.*, ecs.s7-k-*), fallback safely.
-	const allowed = new Set(INSTANCE_TYPES.filter((t) => t.family === 's7-k').map((t) => t.value));
-	const defaultType = 'ecs7k-c1m1.large';
-	const rawType = String(config.instance_type ?? defaultType);
-	const safeType = allowed.has(rawType) ? rawType : defaultType;
+	const safeType = resolveDjezzyS7kInstanceType(
+		String(config.instance_type ?? DJEZZY_DEFAULT_S7K_INSTANCE_TYPE)
+	);
 
 	return {
 		region: FIXED_REGION_ID,
@@ -79,7 +80,7 @@ export function normalizeEcsConfig(config: Record<string, unknown>): EcsConfigMo
 			type: safeType,
 			imageId: String(config.image_id ?? 'centos_7_9_x64_20G_alibase'),
 			systemDisk: {
-				category: String(config.system_disk_category ?? 'cloud_essd'),
+				category: normalizeDjezzySystemDiskCategory(String(config.system_disk_category ?? 'cloud_sperf')),
 				size: Number(config.system_disk_size ?? 40)
 			},
 			dataDisks

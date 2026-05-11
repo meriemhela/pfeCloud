@@ -1,3 +1,5 @@
+import { FIXED_REGION_ID, FIXED_ZONE_ID } from './cloud-region.js';
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface VpcTag {
@@ -135,7 +137,7 @@ export function defaultVpcForm(): VpcFormState {
 		organization:          'Cloud Solution test',
 		resource_set:          'ResourceSet(Cloud Solution test)',
 		// Region (NOT zone). Zone is stored separately in zone_id.
-		region:                'dz-algiers-djezzy',
+		region:                FIXED_REGION_ID,
 		cidr_mode:             'recommended',
 		vpc_cidr_block:        suggested.vpc,
 		enable_ipv6:           false,
@@ -143,7 +145,7 @@ export function defaultVpcForm(): VpcFormState {
 		create_vswitch:        true,
 		vswitch_logical_name:  'VSwitch',
 		vswitch_name:          'pfe-vswitch-test',
-		zone_id:               'dz-algiers-djezzy-d01',
+		zone_id:               FIXED_ZONE_ID,
 		vswitch_cidr_block:    suggested.vswitch,
 		tags: [
 			{ key: 'project',     value: 'pfe' },
@@ -183,7 +185,7 @@ export function generateVpcTemplate(f: VpcFormState): Record<string, unknown> {
 
 	if (f.create_vswitch) {
 		parameters.VSwitchName      = { Type: 'String', Default: f.vswitch_name     || 'pfe-vswitch-test' };
-		parameters.ZoneId           = { Type: 'String', Default: f.zone_id          || 'dz-algiers-djezzy-d01' };
+		parameters.ZoneId           = { Type: 'String', Default: f.zone_id          || FIXED_ZONE_ID };
 		parameters.VSwitchCidrBlock = { Type: 'String', Default: f.vswitch_cidr_block || '10.1.1.0/24' };
 	}
 

@@ -1,3 +1,5 @@
+import { FIXED_REGION_ID, FIXED_ZONE_ID } from './cloud-region.js';
+
 export interface VSwitchVpcRef {
 	template_id: string;
 	template_name: string;
@@ -55,9 +57,9 @@ export function defaultVSwitchForm(): VSwitchFormState {
 		template_description: '',
 		vswitch_logical_name: 'VSwitch',
 		vswitch_name: 'pfe-vswitch',
-		zone_id: 'dz-algiers-djezzy-d01',
+		zone_id: FIXED_ZONE_ID,
 		vswitch_cidr_block: '10.0.1.0/24',
-		region: 'dz-algiers-djezzy',
+		region: FIXED_REGION_ID,
 		vpc_template_id: '',
 		vpc_ref: null
 	};
@@ -76,7 +78,7 @@ export function generateVSwitchTemplate(f: VSwitchFormState): Record<string, unk
 		Parameters: {
 			VpcId:            { Type: 'String' },
 			VSwitchName:      { Type: 'String', Default: f.vswitch_name || 'pfe-vswitch' },
-			ZoneId:           { Type: 'String', Default: f.zone_id || 'dz-algiers-djezzy-d01' },
+			ZoneId:           { Type: 'String', Default: f.zone_id || FIXED_ZONE_ID },
 			VSwitchCidrBlock: { Type: 'String', Default: f.vswitch_cidr_block || '10.0.1.0/24' }
 		},
 		Resources: {

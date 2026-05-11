@@ -57,7 +57,7 @@
 	function addDataDisk() {
 		const disks = Array.isArray(local.data_disks) ? [...local.data_disks] : [];
 		if (disks.length >= 16) return;
-		disks.push({ category: 'cloud_essd', size: 100, iops: undefined });
+		disks.push({ category: 'cloud_sperf', size: 100, iops: undefined });
 		local.data_disks = disks;
 	}
 
@@ -111,7 +111,7 @@
 			</label>
 			<label class="block">
 				<span class="form-label">Zone ID <span class="text-brand">*</span></span>
-				<input bind:value={local.zone_id} type="text" placeholder="e.g. dz-algiers-djezzy-d01" class="form-input" />
+				<input bind:value={local.zone_id} type="text" placeholder="e.g. dz-algiers-djezzy-mdc001-a" class="form-input" />
 			</label>
 
 		<!-- ── Security Group ───────────────────────────────────────────────── -->
@@ -166,7 +166,12 @@
 				<span class="form-label">Instance Type <span class="text-brand">*</span></span>
 				<select bind:value={local.instance_type} class="form-input">
 					{#each INSTANCE_TYPES as t}
-						<option value={t.value}>{t.value} — {t.vcpu} vCPU / {t.memory} GB</option>
+						<option value={t.value}>
+							{t.rosType} — {t.vcpu} vCPU / {t.memory} GB
+							{#if t.priceDaMonth != null}
+								(~{t.priceDaMonth.toLocaleString('fr-DZ')} DA/mois)
+							{/if}
+						</option>
 					{/each}
 				</select>
 			</label>

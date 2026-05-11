@@ -2,7 +2,7 @@
 	import { Network, MapPin, Plus, AlertTriangle } from 'lucide-svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import TextareaField from '$lib/components/ui/TextareaField.svelte';
-	import { FIXED_REGION_ID } from '$lib/utils/cloud-region.js';
+	import { FIXED_REGION_ID, matchesDjezzyCloudRegion } from '$lib/utils/cloud-region.js';
 	import type { VpcTemplateSummary } from '$lib/utils/vpc-template.js';
 	import { isCidrContained, isValidCidr } from '$lib/utils/vpc-template.js';
 	import {
@@ -30,7 +30,7 @@
 	let s = $state<VSwitchFormState>({ ...defaultVSwitchForm(), ...(initialState ?? {}) });
 
 	const vpcOptions = $derived(
-		vpcTemplates.filter((v) => !!v.resource_logical_name && (v.region === FIXED_REGION_ID || v.region === 'dz-algiers-djezzy-d01'))
+		vpcTemplates.filter((v) => !!v.resource_logical_name && matchesDjezzyCloudRegion(v.region))
 	);
 
 	$effect(() => {

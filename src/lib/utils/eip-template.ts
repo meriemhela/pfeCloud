@@ -1,3 +1,5 @@
+import { FIXED_REGION_ID } from './cloud-region.js';
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface EipFormState {
@@ -26,7 +28,7 @@ export function defaultEipForm(): EipFormState {
 		eip_name:              'pfe-eip',
 		organization:          '',
 		resource_set:          '',
-		region:                'dz-algiers-djezzy',
+		region:                FIXED_REGION_ID,
 		bandwidth:             5,
 		internet_charge_type:  'PayByBandwidth',
 		quantity:              1

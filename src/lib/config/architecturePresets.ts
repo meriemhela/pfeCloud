@@ -1,4 +1,5 @@
 import type { ServiceType } from './serviceDependencies.js';
+import { FIXED_REGION_ID, FIXED_ZONE_ID } from '../utils/cloud-region.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -31,27 +32,27 @@ export const DEFAULT_CONFIGS: Record<ServiceType, Record<string, unknown>> = {
 	VPC: {
 		vpc_name:   'pfe-vpc',
 		cidr_block: '10.0.0.0/16',
-		region:     'dz-algiers-djezzy'
+		region:     FIXED_REGION_ID
 	},
 	VSwitch: {
 		vswitch_name: 'pfe-vswitch',
 		cidr_block:   '10.0.1.0/24',
-		zone_id:      'dz-algiers-djezzy-d01'
+		zone_id:      FIXED_ZONE_ID
 	},
 	SecurityGroup: {
 		sg_name:     'pfe-sg',
 		description: 'Security group managed by InfraCode'
 	},
 	ECS: {
-		region:               'dz-algiers-djezzy',
-		instance_name:        'ecs-instance',
-		host_name:            'ecs-host',
+		region:               FIXED_REGION_ID,
+		instance_name:        'pfe-ecs-instance',
+		host_name:            'pfe-host',
 		billing_method:       'PostPaid',
 		period:               1,
 		auto_renew:           false,
-		instance_type:        'ecs.s7-k-c1m1.large',
+		instance_type:        'ecs.s7-k-c1m2.large#2x4',
 		image_id:             'centos_7_9_x64_20G_alibase',
-		system_disk_category: 'cloud_essd',
+		system_disk_category: 'cloud_sperf',
 		system_disk_size:     40,
 		data_disks:           [],
 		vpc_logical_name:     'Vpc',
@@ -135,7 +136,7 @@ export const DEFAULT_CONFIGS: Record<ServiceType, Record<string, unknown>> = {
 	},
 	BlockStorage: {
 		disk_name:     'pfe-disk',
-		disk_category: 'cloud_essd',
+		disk_category: 'cloud_sperf',
 		size:          100,
 		_ros_todo: true
 	},
@@ -176,11 +177,11 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 		components: [
 			{
 				type: 'VPC', logicalName: 'Vpc', displayName: 'VPC', required: true,
-				defaultConfig: { vpc_name: 'ha-vpc', cidr_block: '10.0.0.0/16', region: 'dz-algiers-djezzy' }
+				defaultConfig: { vpc_name: 'ha-vpc', cidr_block: '10.0.0.0/16', region: FIXED_REGION_ID }
 			},
 			{
 				type: 'VSwitch', logicalName: 'WebVSwitch', displayName: 'VSwitch', required: true,
-				defaultConfig: { vswitch_name: 'web-vswitch', cidr_block: '10.0.1.0/24', zone_id: 'dz-algiers-djezzy-d01' }
+				defaultConfig: { vswitch_name: 'web-vswitch', cidr_block: '10.0.1.0/24', zone_id: FIXED_ZONE_ID }
 			},
 			{
 				type: 'SecurityGroup', logicalName: 'WebSecurityGroup', displayName: 'Security Group', required: true,
@@ -192,15 +193,15 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'WebServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'web-server-01', host_name: 'web-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.large', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_essd', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'web-server-01', host_name: 'web-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			},
 			{
 				type: 'ECS', logicalName: 'WebServer2', displayName: 'ECS 2', required: false, countIndex: 2,
-				defaultConfig: { instance_name: 'web-server-02', host_name: 'web-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.large', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_essd', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'web-server-02', host_name: 'web-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			},
 			{
 				type: 'ECS', logicalName: 'WebServer3', displayName: 'ECS 3', required: false, countIndex: 3,
-				defaultConfig: { instance_name: 'web-server-03', host_name: 'web-server-03', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.large', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_essd', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'web-server-03', host_name: 'web-server-03', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS', 'VSwitch'],
@@ -223,11 +224,11 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 		components: [
 			{
 				type: 'VPC', logicalName: 'Vpc', displayName: 'VPC', required: true,
-				defaultConfig: { vpc_name: 'secure-vpc', cidr_block: '192.168.0.0/16', region: 'dz-algiers-djezzy' }
+				defaultConfig: { vpc_name: 'secure-vpc', cidr_block: '192.168.0.0/16', region: FIXED_REGION_ID }
 			},
 			{
 				type: 'VSwitch', logicalName: 'PrivateVSwitch', displayName: 'Private VSwitch', required: true,
-				defaultConfig: { vswitch_name: 'private-vswitch', cidr_block: '192.168.1.0/24', zone_id: 'dz-algiers-djezzy-d01' }
+				defaultConfig: { vswitch_name: 'private-vswitch', cidr_block: '192.168.1.0/24', zone_id: FIXED_ZONE_ID }
 			},
 			{
 				type: 'SecurityGroup', logicalName: 'AppSecurityGroup', displayName: 'App Security Group', required: true,
@@ -235,11 +236,11 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'AppServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'app-server-01', host_name: 'app-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c2m4.large', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_essd', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'app-server-01', host_name: 'app-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			},
 			{
 				type: 'ECS', logicalName: 'AppServer2', displayName: 'ECS 2', required: false, countIndex: 2,
-				defaultConfig: { instance_name: 'app-server-02', host_name: 'app-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c2m4.large', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_essd', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'app-server-02', host_name: 'app-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS'],
@@ -262,11 +263,11 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 		components: [
 			{
 				type: 'VPC', logicalName: 'Vpc', displayName: 'VPC', required: true,
-				defaultConfig: { vpc_name: 'scale-vpc', cidr_block: '10.10.0.0/16', region: 'dz-algiers-djezzy' }
+				defaultConfig: { vpc_name: 'scale-vpc', cidr_block: '10.10.0.0/16', region: FIXED_REGION_ID }
 			},
 			{
 				type: 'VSwitch', logicalName: 'ScaleVSwitch', displayName: 'VSwitch', required: true,
-				defaultConfig: { vswitch_name: 'scale-vswitch', cidr_block: '10.10.1.0/24', zone_id: 'dz-algiers-djezzy-d01' }
+				defaultConfig: { vswitch_name: 'scale-vswitch', cidr_block: '10.10.1.0/24', zone_id: FIXED_ZONE_ID }
 			},
 			{
 				type: 'SecurityGroup', logicalName: 'ScaleSecurityGroup', displayName: 'Security Group', required: true,
@@ -278,7 +279,7 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'BaseServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'base-server-01', host_name: 'base-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c2m4.large', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_essd', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'base-server-01', host_name: 'base-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS'],
@@ -301,11 +302,11 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 		components: [
 			{
 				type: 'VPC', logicalName: 'Vpc', displayName: 'VPC', required: true,
-				defaultConfig: { vpc_name: 'nat-vpc', cidr_block: '10.20.0.0/16', region: 'dz-algiers-djezzy' }
+				defaultConfig: { vpc_name: 'nat-vpc', cidr_block: '10.20.0.0/16', region: FIXED_REGION_ID }
 			},
 			{
 				type: 'VSwitch', logicalName: 'PrivateVSwitch', displayName: 'VSwitch', required: true,
-				defaultConfig: { vswitch_name: 'private-vswitch', cidr_block: '10.20.1.0/24', zone_id: 'dz-algiers-djezzy-d01' }
+				defaultConfig: { vswitch_name: 'private-vswitch', cidr_block: '10.20.1.0/24', zone_id: FIXED_ZONE_ID }
 			},
 			{
 				type: 'SecurityGroup', logicalName: 'NatSecurityGroup', displayName: 'Security Group', required: true,
@@ -321,7 +322,7 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'PrivateServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'private-server-01', host_name: 'private-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.large', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_essd', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'private-server-01', host_name: 'private-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS'],
