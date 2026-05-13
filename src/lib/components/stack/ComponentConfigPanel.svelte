@@ -1,7 +1,17 @@
 <script lang="ts">
 	import { Save, X } from 'lucide-svelte';
 	import type { StackComponent, ArchitectureStack } from '$lib/utils/stack-builder.js';
-	import { INSTANCE_TYPES, DISK_CATEGORIES, OS_VERSIONS, IMAGE_IDS } from '$lib/utils/ecs-template.js';
+	import { INSTANCE_TYPES, DISK_CATEGORIES } from '$lib/utils/ecs-template.js';
+	import {
+		OS_FAMILY_KEYS,
+		listVersionKeys,
+		listImages,
+		defaultImageIdFor,
+		familyLabel,
+		mergeEcsOsIntoState,
+		isKnownOsFamily,
+		findCatalogOsByImageId
+	} from '$lib/utils/djezzy-operating-systems.js';
 	import { FIXED_REGION_ID, FIXED_REGION_COUNTRY } from '$lib/utils/cloud-region.js';
 
 	let {
@@ -22,21 +32,37 @@
 	// Re-sync when component changes
 	$effect(() => {
 		local = { ...component.config };
+		if (component.type === 'ECS') {
+			local = mergeEcsOsIntoState(local) as Record<string, unknown>;
+		}
 	});
 
 	function save() {
 		onSave(component.id, local);
 	}
 
-	// ── ECS helpers ──────────────────────────────────────────────────────────
-	const osTypes   = ['Linux', 'Windows'] as const;
-	let osType = $state<'Linux' | 'Windows'>((local.image_id as string)?.includes('win') ? 'Windows' : 'Linux');
-
 	$effect(() => {
-		const versions = OS_VERSIONS[osType] ?? [];
-		if (!versions.includes(local.os_version as string)) {
-			local.os_version = versions[0] ?? '';
-			local.image_id   = IMAGE_IDS[local.os_version as string] ?? '';
+		if (component.type !== 'ECS') return;
+		const fam = String(local.os_family ?? '');
+		if (!isKnownOsFamily(fam)) return;
+		const vkeys = listVersionKeys(fam);
+		if (!vkeys.includes(String(local.os_version))) {
+			const v0 = vkeys[0];
+			if (v0) {
+				local.os_version = v0;
+				local.image_id = defaultImageIdFor(fam, v0);
+			}
+			return;
+		}
+		const imgs = listImages(fam, String(local.os_version));
+		const cur = String(local.image_id ?? '').trim();
+		if (!cur && imgs[0]) {
+			local.image_id = imgs[0].image_id;
+			return;
+		}
+		const cat = findCatalogOsByImageId(cur);
+		if (cat && (cat.os_family !== fam || cat.os_version !== String(local.os_version))) {
+			if (imgs[0]) local.image_id = imgs[0].image_id;
 		}
 	});
 
@@ -176,32 +202,58 @@
 				</select>
 			</label>
 			<label class="block">
-				<span class="form-label">OS Type</span>
-				<select bind:value={osType} class="form-input">
-					{#each osTypes as ot}
-						<option value={ot}>{ot}</option>
+				<span class="form-label">OS family</span>
+				<select
+					class="form-input"
+					value={local.os_family}
+					onchange={(e) => {
+						const fam = (e.target as HTMLSelectElement).value;
+						local.os_family = fam;
+						const vkeys = listVersionKeys(fam);
+						local.os_version = vkeys[0] ?? '';
+						local.image_id = defaultImageIdFor(fam, String(local.os_version));
+					}}
+				>
+					{#each OS_FAMILY_KEYS as fam}
+						<option value={fam}>{familyLabel(fam)}</option>
 					{/each}
 				</select>
 			</label>
 			<label class="block">
-				<span class="form-label">OS Version / Image</span>
+				<span class="form-label">OS version</span>
 				<select
 					class="form-input"
 					value={local.os_version}
 					onchange={(e) => {
-						const v = (e.target as HTMLSelectElement).value;
-						local.os_version = v;
-						local.image_id   = IMAGE_IDS[v] ?? '';
+						const vk = (e.target as HTMLSelectElement).value;
+						local.os_version = vk;
+						local.image_id = defaultImageIdFor(String(local.os_family), vk);
 					}}
 				>
-					{#each OS_VERSIONS[osType] ?? [] as ver}
-						<option value={ver}>{ver}</option>
+					{#each listVersionKeys(String(local.os_family ?? '')) as vk}
+						<option value={vk}>{vk}</option>
 					{/each}
 				</select>
 			</label>
+			{#if listImages(String(local.os_family ?? ''), String(local.os_version ?? '')).length > 1}
+				<label class="block">
+					<span class="form-label">Catalog image</span>
+					<select
+						class="form-input"
+						value={local.image_id}
+						onchange={(e) => {
+							local.image_id = (e.target as HTMLSelectElement).value;
+						}}
+					>
+						{#each listImages(String(local.os_family ?? ''), String(local.os_version ?? '')) as img}
+							<option value={img.image_id}>{img.name}</option>
+						{/each}
+					</select>
+				</label>
+			{/if}
 			<label class="block">
 				<span class="form-label">Image ID <span class="text-brand">*</span></span>
-				<input bind:value={local.image_id} type="text" placeholder="e.g. centos_7_9_x64_20G_alibase" class="form-input" />
+				<input bind:value={local.image_id} type="text" placeholder="e.g. centos_7_9_x86_64_20G_alibase_20240802.vhd" class="form-input" />
 			</label>
 			<label class="block">
 				<span class="form-label">System Disk Category</span>

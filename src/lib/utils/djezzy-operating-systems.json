@@ -1,0 +1,449 @@
+{
+  "operating_systems": {
+    "Windows_Server": {
+      "2022": [
+        {
+          "name": "Windows Server 2022 DataCenter Edition 64bit English Edition (Without UI)",
+          "image_id": "wincore_dtc_2022_x86_64_40G_en-us_alibase_20230317.vhd",
+          "architecture": "x86_64",
+          "disk_size": "40G"
+        },
+        {
+          "name": "Windows Server 2022 DataCenter Edition 64bit English Edition",
+          "image_id": "win2022_21H2_x64_dtc_en-us_40G_alibase_20230413.vhd",
+          "architecture": "x86_64",
+          "disk_size": "40G"
+        }
+      ],
+      "2019": [
+        {
+          "name": "Windows Server 2019 Data Center Edition 64bit English Edition",
+          "image_id": "win2019_dtc_1809_x86_64_40G_en-us_alibase_20230317.vhd",
+          "architecture": "x86_64",
+          "disk_size": "40G"
+        }
+      ],
+      "2016": [
+        {
+          "name": "Windows Server 2016 Data Center Edition 64bit English Edition",
+          "image_id": "win2016_dtc_1607_x86_64_40G_en-us_alibase_20230322.vhd",
+          "architecture": "x86_64",
+          "disk_size": "40G"
+        }
+      ],
+      "2012_R2": [
+        {
+          "name": "Windows Server 2012 R2 Data Center Edition 64bit English Edition",
+          "image_id": "win2012r2_dtc_9600_x86_64_40G_en-us_alibase_20230322.vhd",
+          "architecture": "x86_64",
+          "disk_size": "40G"
+        }
+      ]
+    },
+    "UOS": {
+      "20": [
+        {
+          "name": "UOS 20 1060 Hygon 64 bit",
+          "image_id": "uos_20_1060a_x86_64_20G_alibase_20240816.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "platform": "Hygon"
+        },
+        {
+          "name": "UOS 20 1050 Hygon 64Bit DEFI Edition",
+          "image_id": "uos_20_1050u1a_x86_64_20G_uefi_alibase",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "platform": "Hygon",
+          "boot_mode": "UEFI"
+        },
+        {
+          "name": "UOS 20 1050 Hygon 64Bit",
+          "image_id": "uos_20_1050u1a_x86_64_20G_alibase_20221208.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "platform": "Hygon"
+        },
+        {
+          "name": "UOS 20 1021 Hygon 64Bit",
+          "image_id": "uos_20_1002a_x86_64_20G_alibase_20221209.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "platform": "Hygon"
+        }
+      ]
+    },
+    "Ubuntu": {
+      "24.04": [
+        {
+          "name": "Ubuntu 24.04 64 bit",
+          "image_id": "Ubuntu_2404_64",
+          "architecture": "x86_64"
+        },
+        {
+          "name": "Ubuntu Cloud 24.04",
+          "image_id": "Ubuntu_Cloud_24_04",
+          "architecture": "x86_64"
+        }
+      ],
+      "22.04": [
+        {
+          "name": "Ubuntu 22.04 64 bit",
+          "image_id": "ubuntu_22_4_x86_64_20G_alibase_20221104.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "18.04": [
+        {
+          "name": "Ubuntu 18.04 64 bit",
+          "image_id": "ubuntu_18_4_x86_64_20G_alibase_20221104.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "SUSE": {
+      "15_SP3": [
+        {
+          "name": "SUSE Linux Enterprise Server 15 SP3 64 bit",
+          "image_id": "sles_15_3_x8664_20G_alibase_20221028.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "12_SP5": [
+        {
+          "name": "SUSE Linux Enterprise Server 12 SP5 64 bit",
+          "image_id": "sles_12_sp5_x86_64_20G_alibase_20221130.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "Rocky_Linux": {
+      "9.0": [
+        {
+          "name": "Rocky Linux 9.0 64 bit",
+          "image_id": "rockylinux_9_0_x86_64_20G_alibase_20220824.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "8.7": [
+        {
+          "name": "Rocky Linux 8.7 64 bit",
+          "image_id": "rockylinux_8_7_x64_20G_alibase_20230321.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "8.6": [
+        {
+          "name": "Rocky Linux 8.6 64 bit",
+          "image_id": "rockylinux_8_6_x86_64_20G_alibase_20221028.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "openSUSE": {
+      "15.4": [
+        {
+          "name": "openSUSE 15.4 64 bit",
+          "image_id": "opensuse_15_4_x86_64_20G_alibase_20221028.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "OpenEuler": {
+      "22.03_SP3": [
+        {
+          "name": "OpenEuler 22.03 SP3 64 bit",
+          "image_id": "openeuler_22_03_sp3_x86_64_20G_alibase_20240506.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "Kylin": {
+      "V10": [
+        {
+          "name": "Kylin nfs v4",
+          "image_id": "nfs_v4_g195_x86_64_20G_alibase_20221209.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        },
+        {
+          "name": "Kylin V10 SP1 Hygon 64Bit",
+          "image_id": "kylin_10_sp1_0518_x86_64_20G",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "platform": "Hygon"
+        },
+        {
+          "name": "Kylin V10 SP2 Hygon 64Bit",
+          "image_id": "kylin_10_sp2_0524_x86_64_20G",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "platform": "Hygon"
+        },
+        {
+          "name": "Kylin V10 SP3 64 bit",
+          "image_id": "kylin_10_sp3_2303_x86_64_20G_alibase",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        },
+        {
+          "name": "Kylin V10 SP2 Hygon 64Bit UEFI Edition",
+          "image_id": "kylin_10_sp2_0524_x86_64_20G_uefi",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "platform": "Hygon",
+          "boot_mode": "UEFI"
+        }
+      ]
+    },
+    "Debian": {
+      "11.4": [
+        {
+          "name": "Debian 11.4 64 bit",
+          "image_id": "debian_11_4_x86_64_20G_alibase_20220824.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "10.12": [
+        {
+          "name": "Debian 10.12 64 bit",
+          "image_id": "debian_10_12_x86_64_20G_alibase_20220824.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "CentOS_Stream": {
+      "8": [
+        {
+          "name": "CentOS Stream 8 64 bit",
+          "image_id": "centos_stream_8_x86_64_20G_alibase_20220824.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "CentOS": {
+      "7.9": [
+        {
+          "name": "CentOS 7.9 64 bit moc2.0 Edition",
+          "image_id": "centos_7_9_x86_64_20G_alibase_20221028.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        },
+        {
+          "name": "CentOS 7.9 64 bit",
+          "image_id": "centos_7_9_x86_64_20G_alibase_20240802.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "7.7": [
+        {
+          "name": "CentOS 7.7 64 bit",
+          "image_id": "centos_7_7_x86_64_20G_alibase_20211028.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "7.6": [
+        {
+          "name": "CentOS 7.6 64 bit",
+          "image_id": "centos_7_6_x86_64_20G_alibase_20211030.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        },
+        {
+          "name": "CentOS 7.6 64Bit IPV6",
+          "image_id": "centos_7_6_x86_64_20G_ipv6_alibase_20201015.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "network": "IPv6"
+        }
+      ],
+      "7.5": [
+        {
+          "name": "CentOS 7.5 64 bit",
+          "image_id": "centos_7_5_x86_64_20G_alibase_20211101.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "7.4": [
+        {
+          "name": "CentOS 7.4 64 bit",
+          "image_id": "centos_7_4_x86_64_20G_alibase_20201015.raw",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "format": "raw"
+        }
+      ],
+      "7.3": [
+        {
+          "name": "CentOS 7.3 64 bit",
+          "image_id": "centos_7_3_x86_64_40G_alibase_20221212.raw",
+          "architecture": "x86_64",
+          "disk_size": "40G",
+          "format": "raw"
+        }
+      ],
+      "7.2": [
+        {
+          "name": "CentOS 7.2 64Bit",
+          "image_id": "centos_7_2_x86_64_40G_alibase_20201015.raw",
+          "architecture": "x86_64",
+          "disk_size": "40G",
+          "format": "raw"
+        }
+      ]
+    },
+    "Anolis_OS": {
+      "8.8": [
+        {
+          "name": "Anolis OS 8.8 ANCK 64 bit",
+          "image_id": "anolisos_8_8_x86_64_20G_anck_alibase_20230927.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK"
+        }
+      ],
+      "8.6": [
+        {
+          "name": "Anolis OS 8.6 ANCK 64 bit (Cybersecurity-Level III)",
+          "image_id": "anolisos_8_6_x86_64_20G_anck_de",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK",
+          "security_level": "Cybersecurity-Level III"
+        },
+        {
+          "name": "Anolis OS 8.6 ANCK 64 bit UEFI DengBao2.0 Class 3 Edition",
+          "image_id": "anolisos_8_6_x86_64_20G_anck_uefi_dengbao",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK",
+          "boot_mode": "UEFI",
+          "certification": "DengBao2.0 Class 3"
+        },
+        {
+          "name": "Anolis OS 8.6 ANCK 64 bit UEFI Edition",
+          "image_id": "anolisos_8_6_x86_64_20G_anck_uefi_alibase",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK",
+          "boot_mode": "UEFI"
+        },
+        {
+          "name": "Anolis OS 8.6 ANCK 64 bit",
+          "image_id": "anolisos_8_6_x86_64_20G_anck_alibase_20221121.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK"
+        }
+      ],
+      "8.4": [
+        {
+          "name": "Anolis OS 8.4 ANCK 64 bit",
+          "image_id": "anolisos_8_4_x64_20G_anck_alibase_20240726.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK"
+        }
+      ],
+      "7.9": [
+        {
+          "name": "Anolis OS 7.9 ANCK 64 bit (Cybersecurity-Level III)",
+          "image_id": "anolisos_7_9_x86_64_20G_anck_de",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK",
+          "security_level": "Cybersecurity-Level III"
+        },
+        {
+          "name": "Anolis OS 7.9 ANCK 64 bit UEFI DengBao2.0 Class 3 Edition",
+          "image_id": "anolisos_7_9_x86_64_20G_uefi_anck_dengbao",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK",
+          "boot_mode": "UEFI",
+          "certification": "DengBao2.0 Class 3"
+        },
+        {
+          "name": "Anolis OS 7.9 ANCK 64 bit UEFI Edition",
+          "image_id": "anolisos_7_9_x86_64_20G_uefi_anck_alibase",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK",
+          "boot_mode": "UEFI"
+        },
+        {
+          "name": "Anolis OS 7.9 ANCK 64 bit",
+          "image_id": "anolisos_7_9_x86_64_20G_anck_alibase_20221118.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "kernel": "ANCK"
+        }
+      ]
+    },
+    "AlmaLinux": {
+      "9.0": [
+        {
+          "name": "AlmaLinux 9.0 64 bit",
+          "image_id": "almalinux_9_0_x86_64_20G_alibase_20221121.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "8.6": [
+        {
+          "name": "AlmaLinux 8.6 64 bit",
+          "image_id": "almalinux_8_6_x86_64_20G_alibase_20221028.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ]
+    },
+    "Alibaba_Cloud_Linux": {
+      "3.2104": [
+        {
+          "name": "Alibaba Cloud Linux 3.2104 LTS 64 bit UEFI Edition",
+          "image_id": "aliyun_3_x86_64_20G_uefi_alibase",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "boot_mode": "UEFI"
+        },
+        {
+          "name": "Alibaba Cloud Linux 3.2104 LTS 64 bit",
+          "image_id": "aliyun_3_x86_64_20G_alibase_20221118.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        }
+      ],
+      "2.1903": [
+        {
+          "name": "Aliyun Linux 2.1903 LTS 64 bit",
+          "image_id": "aliyun_2_1903_x86_64_20G_alibase_20221118.vhd",
+          "architecture": "x86_64",
+          "disk_size": "20G"
+        },
+        {
+          "name": "Alibaba Cloud Linux 2.1903 LTS 64 bit UEFI Edition",
+          "image_id": "aliyun_2_1903_x86_64_20G_uefi_alibase",
+          "architecture": "x86_64",
+          "disk_size": "20G",
+          "boot_mode": "UEFI"
+        }
+      ]
+    }
+  }
+}

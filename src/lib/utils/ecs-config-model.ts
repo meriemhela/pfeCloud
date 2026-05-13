@@ -4,6 +4,7 @@ import {
 	normalizeDjezzySystemDiskCategory,
 	resolveDjezzyS7kInstanceType
 } from './ecs-template.js';
+import { DJEZZY_DEFAULT_OS_IMAGE_ID } from './djezzy-operating-systems.js';
 
 export type EcsBillingType = 'PostPaid' | 'PrePaid';
 export type EcsLoginType = 'password' | 'keypair';
@@ -78,7 +79,7 @@ export function normalizeEcsConfig(config: Record<string, unknown>): EcsConfigMo
 		},
 		instance: {
 			type: safeType,
-			imageId: String(config.image_id ?? 'centos_7_9_x64_20G_alibase'),
+			imageId: String(config.image_id ?? '').trim() || DJEZZY_DEFAULT_OS_IMAGE_ID,
 			systemDisk: {
 				category: normalizeDjezzySystemDiskCategory(String(config.system_disk_category ?? 'cloud_sperf')),
 				size: Number(config.system_disk_size ?? 40)

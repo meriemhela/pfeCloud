@@ -7,8 +7,14 @@ import {
 	getSecurityGroupTemplatesByUser
 } from '$lib/server/db/queries/templates';
 import { CATEGORY_FIELDS } from '$lib/utils/constants';
-import { generateEcsTemplate, sanitizeLogicalName } from '$lib/utils/ecs-template.js';
+import {
+	generateEcsTemplate,
+	sanitizeLogicalName,
+	validateEcsVncAdminFields,
+	validateDjezzyInstancePasswordPolicy
+} from '$lib/utils/ecs-template.js';
 import type { EcsFormState } from '$lib/utils/ecs-template.js';
+import { mergeEcsOsIntoState } from '$lib/utils/djezzy-operating-systems.js';
 import { generateVpcTemplate, sanitizeVpcLogicalName, isValidCidr } from '$lib/utils/vpc-template.js';
 import type { VpcFormState, VpcTemplateRef } from '$lib/utils/vpc-template.js';
 import type { SecurityGroupTemplateRef } from '$lib/utils/security-group-template.js';
@@ -64,10 +70,29 @@ export const actions: Actions = {
 			if (ecs.network_mode === 'vpc_template' && !ecs.vpc_ref)
 				errors.network_mode = 'Select a VPC template before saving.';
 
+			const vncAdmin = validateEcsVncAdminFields(ecs);
+			if (vncAdmin.vnc_password) errors.vnc_password = vncAdmin.vnc_password;
+			if (vncAdmin.admin_user) errors.admin_user = vncAdmin.admin_user;
+			if (vncAdmin.admin_password) errors.admin_password = vncAdmin.admin_password;
+			if (ecs.login_method === 'Password') {
+				const pw = (ecs.password ?? '').trim();
+				if (!pw) errors.password = 'Password is required.';
+				else {
+					const pe = validateDjezzyInstancePasswordPolicy(ecs.password ?? '');
+					if (pe) errors.password = pe;
+				}
+			}
+
 			if (Object.keys(errors).length > 0) return fail(422, { errors });
 
 			const rosTemplate = generateEcsTemplate(ecs);
-			const { password: _pw, confirm_password: _cpw, ...safeParams } = ecs;
+			const {
+				password: _pw,
+				confirm_password: _cpw,
+				vnc_password: _vnc,
+				admin_password: _adm,
+				...safeParams
+			} = ecs;
 
 			const existingContent = existing.content_json as any;
 			const updatedContent = {
@@ -195,7 +220,8 @@ function parseEcsFormData(fd: FormData): EcsFormState {
 		if (raw && raw !== 'null') security_group_ref = JSON.parse(raw) as SecurityGroupTemplateRef;
 	} catch { security_group_ref = null; }
 
-	return {
+	const os_type_raw = String(fd.get('os_type') ?? '').trim();
+	return mergeEcsOsIntoState({
 		template_name:         str('name', 'Elastic Compute Service'),
 		template_description:  str('description'),
 		resource_logical_name: sanitizeLogicalName(str('resource_logical_name', 'ECSInstance')) || 'ECSInstance',
@@ -211,7 +237,7 @@ function parseEcsFormData(fd: FormData): EcsFormState {
 		instance_type:         str('instance_type'),
 		quantity:              int('quantity', 1),
 		image_type:            sel('image_type', 'PublicImage'),
-		os_type:               sel('os_type', 'Linux'),
+		os_family:             str('os_family', ''),
 		os_version:            str('os_version'),
 		image_id:              str('image_id'),
 		security_hardening:    bool('security_hardening'),
@@ -230,13 +256,17 @@ function parseEcsFormData(fd: FormData): EcsFormState {
 		security_group_id:     str('security_group_id'),
 		security_group_ref,
 		login_method:          sel('login_method', 'Password'),
-		password:              '',
-		confirm_password:      '',
+		password:              String(fd.get('ecs_password') ?? '').trim(),
+		confirm_password:      String(fd.get('ecs_confirm_password') ?? fd.get('ecs_password') ?? '').trim(),
 		key_pair_name:         str('key_pair_name'),
+		vnc_password:          String(fd.get('vnc_password') ?? '').trim(),
+		admin_user:            str('admin_user', 'djezzy-admin'),
+		admin_password:        String(fd.get('admin_password') ?? ''),
 		user_data_enabled:     bool('user_data_enabled'),
 		user_data:             str('user_data'),
-		tags
-	};
+		tags,
+		...(os_type_raw ? { os_type: sel('os_type', 'Linux') } : {})
+	}) as EcsFormState;
 }
 
 function parseVpcFormData(fd: FormData): VpcFormState {

@@ -4,6 +4,11 @@ import type { VpcTemplateRef } from './vpc-template.js';
 import type { SecurityGroupTemplateRef } from './security-group-template.js';
 import type { VSwitchTemplateRef } from './vswitch-template.js';
 import { FIXED_REGION_ID, FIXED_ZONE_ID } from './cloud-region.js';
+import {
+	DJEZZY_DEFAULT_OS_FAMILY,
+	DJEZZY_DEFAULT_OS_IMAGE_ID,
+	DJEZZY_DEFAULT_OS_VERSION_KEY
+} from './djezzy-operating-systems.js';
 export type { VpcTemplateRef };
 export type { SecurityGroupTemplateRef };
 export type { VSwitchTemplateRef };
@@ -41,7 +46,9 @@ export interface EcsFormState {
 
 	// Image
 	image_type: 'PublicImage' | 'CustomImage' | 'SharedImage';
-	os_type: 'Linux' | 'Windows';
+	/** Catalog family key, e.g. `CentOS`, `Windows_Server`, `Alibaba_Cloud_Linux`. */
+	os_family: string;
+	/** Version branch key within the family, e.g. `7.9`, `2022`, `3.2104`. */
 	os_version: string;
 	image_id: string;
 	security_hardening: boolean;
@@ -69,6 +76,13 @@ export interface EcsFormState {
 	password: string;
 	confirm_password: string;
 	key_pair_name: string;
+
+	/** ROS: VncPassword (exactly 8 characters). */
+	vnc_password: string;
+	/** ROS: AdminUser — non-root admin login name. */
+	admin_user: string;
+	/** ROS: AdminPassword — admin user password. */
+	admin_password: string;
 
 	// Advanced
 	user_data_enabled: boolean;
@@ -248,36 +262,6 @@ export function normalizeDjezzySystemDiskCategory(raw: string): DjezzyRosDiskCat
 	return 'cloud_sperf';
 }
 
-// ─── OS versions & auto-populated image IDs ───────────────────────────────────
-
-export const OS_VERSIONS: Record<string, string[]> = {
-	Linux: [
-		'CentOS 7.9 64-bit',
-		'CentOS 8.5 64-bit',
-		'Ubuntu 20.04 LTS 64-bit',
-		'Ubuntu 22.04 LTS 64-bit',
-		'Debian 11 64-bit',
-		'AliyunLinux 3.2104 LTS 64-bit'
-	],
-	Windows: [
-		'Windows Server 2019 Datacenter 64-bit',
-		'Windows Server 2022 Datacenter 64-bit',
-		'Windows Server 2016 Datacenter 64-bit'
-	]
-};
-
-export const IMAGE_IDS: Record<string, string> = {
-	'CentOS 7.9 64-bit':                     'centos_7_9_x64_20G_alibase',
-	'CentOS 8.5 64-bit':                     'centos_8_5_x64_20G_alibase',
-	'Ubuntu 20.04 LTS 64-bit':               'ubuntu_20_04_x64_20G_alibase',
-	'Ubuntu 22.04 LTS 64-bit':               'ubuntu_22_04_x64_20G_alibase',
-	'Debian 11 64-bit':                      'debian_11_x64_20G_alibase',
-	'AliyunLinux 3.2104 LTS 64-bit':         'aliyunlinux_3_x64_20G_alibase',
-	'Windows Server 2019 Datacenter 64-bit': 'win2019_datacenter_x64_20G_alibase',
-	'Windows Server 2022 Datacenter 64-bit': 'win2022_datacenter_x64_20G_alibase',
-	'Windows Server 2016 Datacenter 64-bit': 'win2016_datacenter_x64_20G_alibase'
-};
-
 // ─── Defaults ─────────────────────────────────────────────────────────────────
 
 export function defaultEcsForm(): EcsFormState {
@@ -297,9 +281,9 @@ export function defaultEcsForm(): EcsFormState {
 		instance_type:         defaultDjezzyInstanceTypeFormValue(),
 		quantity:              1,
 		image_type:            'PublicImage',
-		os_type:               'Linux',
-		os_version:            'CentOS 7.9 64-bit',
-		image_id:              'centos_7_9_x64_20G_alibase',
+		os_family:             DJEZZY_DEFAULT_OS_FAMILY,
+		os_version:            DJEZZY_DEFAULT_OS_VERSION_KEY,
+		image_id:              DJEZZY_DEFAULT_OS_IMAGE_ID,
 		security_hardening:    false,
 		system_disk_category:  'cloud_sperf',
 		system_disk_size:      40,
@@ -320,9 +304,90 @@ export function defaultEcsForm(): EcsFormState {
 		password:              '',
 		confirm_password:      '',
 		key_pair_name:         '',
+		vnc_password:          '',
+		admin_user:            'djezzy-admin',
+		admin_password:        '',
 		user_data_enabled:     false,
 		user_data:             '',
 		tags:                  []
+	};
+}
+
+/** Allowed non-alphanumeric symbols for Djezzy ECS instance login password (ROS validator). */
+/** Underscore excluded: some APSARA/ROS paths miscount or reject it for instance login passwords. */
+export const DJEZZY_INSTANCE_PASSWORD_SPECIAL_RE = /[!@$%^&*()\-=+]/;
+
+/**
+ * Normalizes the ECS instance login password so ROS CreateStack accepts it:
+ * 8–30 chars; uppercase, lowercase, digit, and one allowed special character.
+ * Unsupported symbols (e.g. `#`, quotes) are mapped to `!`.
+ */
+export function ensureDjezzyRosInstancePassword(raw: string): string {
+	const fallback = 'Aa1!xYz9Mm';
+	let p = String(raw ?? '')
+		.replace(/[^\x21-\x7e]/g, '')
+		.trim();
+
+	// Redacted / placeholder values from consoles must never be sent as real passwords.
+	if (/^\*+$/.test(p) || /^[•·]+$/.test(p)) return fallback;
+
+	p = p.replace(/_/g, '!');
+	p = p.replace(/[^A-Za-z0-9!@$%^&*()\-=+]/g, '!');
+
+	if (!p) return fallback;
+
+	if (!/[A-Z]/.test(p)) p += 'Z';
+	if (!/[a-z]/.test(p)) p += 'a';
+	if (!/[0-9]/.test(p)) p += '9';
+	if (!DJEZZY_INSTANCE_PASSWORD_SPECIAL_RE.test(p)) p += '!';
+
+	while (p.length < 8) p += 'x';
+	if (p.length > 30) p = p.slice(0, 30);
+
+	const ok =
+		p.length >= 8 &&
+		p.length <= 30 &&
+		/[A-Z]/.test(p) &&
+		/[a-z]/.test(p) &&
+		/[0-9]/.test(p) &&
+		DJEZZY_INSTANCE_PASSWORD_SPECIAL_RE.test(p);
+	return ok ? p : fallback;
+}
+
+/** Form / server error message when the instance login password does not match Djezzy ROS rules. */
+export function validateDjezzyInstancePasswordPolicy(pwd: string): string {
+	const p = pwd.trim();
+	if (!p) return '';
+	if (/^\*+$/.test(p) || /^[•·]+$/.test(p)) {
+		return 'Enter a real password (masked placeholders are not accepted).';
+	}
+	if (p.length < 8 || p.length > 30) return 'Must be 8–30 characters';
+	if (!/[A-Z]/.test(p) || !/[a-z]/.test(p) || !/[0-9]/.test(p) || !DJEZZY_INSTANCE_PASSWORD_SPECIAL_RE.test(p)) {
+		return 'Must include uppercase, lowercase, a digit, and a special character (!@$%^&*()-=+)';
+	}
+	if (/[^A-Za-z0-9!@$%^&*()\-=+]/.test(p)) {
+		return 'Use only letters, digits, and allowed symbols (!@$%^&*()-=+). Underscore is not allowed.';
+	}
+	return '';
+}
+
+/** Client + server validation for VNC / admin bootstrap parameters. */
+export function validateEcsVncAdminFields(f: EcsFormState): {
+	vnc_password: string;
+	admin_user: string;
+	admin_password: string;
+} {
+	const vnc = (f.vnc_password ?? '').trim();
+	const au = (f.admin_user ?? '').trim();
+	const ap = f.admin_password ?? '';
+	return {
+		vnc_password: vnc.length !== 8 ? 'VNC password must be exactly 8 characters.' : '',
+		admin_user: !au
+			? 'Admin username is required.'
+			: !/^[a-zA-Z0-9-]+$/.test(au)
+				? 'Use only letters, digits, and hyphens (no spaces).'
+				: '',
+		admin_password: ap.length < 8 ? 'Admin password must be at least 8 characters.' : ''
 	};
 }
 
@@ -397,7 +462,7 @@ export function generateEcsTemplate(f: EcsFormState): Record<string, unknown> {
 		},
 		ImageId: {
 			Type: 'String',
-			Default: f.image_id || 'centos_7_9_x64_20G_alibase'
+			Default: (f.image_id ?? '').trim() || DJEZZY_DEFAULT_OS_IMAGE_ID
 		},
 		VpcCidrBlock: {
 			Type: 'String',
@@ -418,8 +483,33 @@ export function generateEcsTemplate(f: EcsFormState): Record<string, unknown> {
 		},
 		Password: {
 			Type: 'String',
-			Default: (f.password?.trim() ?? '').length > 0 ? f.password!.trim() : 'XXXXX',
-			NoEcho: true
+			Default: ensureDjezzyRosInstancePassword(
+				f.login_method === 'Password' ? (f.password ?? '') : 'Aa1!xYz9Mm'
+			),
+			// No NoEcho: some ROS consoles replace NoEcho defaults with a short mask (e.g. 5 chars), breaking CreateStack.
+			MinLength: 8,
+			MaxLength: 30,
+			Description:
+				'Instance login password: 8–30 characters; must include uppercase, lowercase, digit, and special (!@$%^&*()-=+).'
+		},
+		VncPassword: {
+			Type: 'String',
+			NoEcho: true,
+			MinLength: 8,
+			MaxLength: 8,
+			Description: 'Mot de passe VNC (exactement 8 caractères)',
+			Default: (f.vnc_password ?? '').trim()
+		},
+		AdminUser: {
+			Type: 'String',
+			Default: (f.admin_user ?? '').trim() || 'djezzy-admin',
+			Description: "Nom de l'utilisateur administrateur non-root"
+		},
+		AdminPassword: {
+			Type: 'String',
+			NoEcho: true,
+			Description: "Mot de passe de l'utilisateur administrateur",
+			Default: f.admin_password ?? ''
 		}
 	};
 
@@ -485,9 +575,33 @@ export function generateEcsTemplate(f: EcsFormState): Record<string, unknown> {
 		properties.AutoRenew = f.auto_renew;
 	}
 
-	if (f.user_data_enabled && f.user_data.trim()) {
-		properties.UserData = { 'Fn::Base64': f.user_data };
-	}
+	const vncAdminScriptParts: unknown[] = [
+		'#!/bin/bash\n',
+		'useradd -m -s /bin/bash ',
+		{ Ref: 'AdminUser' },
+		'\n',
+		"echo '",
+		{ Ref: 'AdminUser' },
+		':',
+		{ Ref: 'AdminPassword' },
+		"' | chpasswd\n",
+		'usermod -aG wheel ',
+		{ Ref: 'AdminUser' },
+		'\n',
+		"echo '",
+		{ Ref: 'AdminUser' },
+		" ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers\n",
+		'mkdir -p /root/.vnc\n',
+		"vncpasswd -f <<< '",
+		{ Ref: 'VncPassword' },
+		"' > /root/.vnc/passwd\n",
+		'chmod 600 /root/.vnc/passwd\n'
+	];
+	const userDataJoinParts: unknown[] =
+		f.user_data_enabled && f.user_data.trim().length > 0
+			? [f.user_data.trim() + '\n', ...vncAdminScriptParts]
+			: vncAdminScriptParts;
+	properties.UserData = { 'Fn::Join': ['', userDataJoinParts] };
 
 	const validDisks = f.data_disks.filter((d) => d.size > 0);
 	if (validDisks.length > 0) {
@@ -501,6 +615,10 @@ export function generateEcsTemplate(f: EcsFormState): Record<string, unknown> {
 	if (validTags.length > 0) {
 		properties.Tags = validTags.map((t) => ({ Key: t.key, Value: t.value }));
 	}
+
+	// Djezzy APSARA ROS rejects `VncPassword` on ALIYUN::ECS::Instance (unknown property).
+	// VNC bootstrap stays in UserData only; Parameters.VncPassword remains for Ref in Fn::Join.
+	delete (properties as Record<string, unknown>).VncPassword;
 
 	const ecsDependsOn: string[] = [
 		ROS_VSWITCH_LOGICAL,
