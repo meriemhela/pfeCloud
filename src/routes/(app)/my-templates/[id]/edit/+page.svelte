@@ -11,6 +11,7 @@
 	import { generateTemplatePreview } from '$lib/utils/helpers';
 	import { generateEcsJson, defaultEcsForm } from '$lib/utils/ecs-template.js';
 	import type { EcsFormState } from '$lib/utils/ecs-template.js';
+	import { mergeEcsOsIntoState } from '$lib/utils/djezzy-operating-systems.js';
 	import { generateVpcJson, defaultVpcForm } from '$lib/utils/vpc-template.js';
 	import type { VpcFormState } from '$lib/utils/vpc-template.js';
 
@@ -27,7 +28,11 @@
 	const storedVpcParams = isVpc ? ((content?.vpc_parameters ?? {}) as Partial<VpcFormState>) : null;
 
 	// Initial YAML previews (updated live by each form component via bind:yaml)
-	let ecsYaml = $state(isEcs  ? generateEcsJson({ ...defaultEcsForm(), ...(storedEcsParams  ?? {}) }) : '');
+	let ecsYaml = $state(
+		isEcs
+			? generateEcsJson(mergeEcsOsIntoState({ ...defaultEcsForm(), ...(storedEcsParams ?? {}) }) as EcsFormState)
+			: ''
+	);
 	let vpcYaml = $state(isVpc  ? generateVpcJson({ ...defaultVpcForm(), ...(storedVpcParams  ?? {}) }) : '');
 
 	// Restore previously saved field values from stored JSON (generic templates only)

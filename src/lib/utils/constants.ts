@@ -79,7 +79,7 @@ export const CATEGORY_FIELDS: Record<string, TemplateField[]> = {
 		{ name: 'instance_name',    label: 'Instance Name',             type: 'text',     required: true,  placeholder: 'e.g. web-server-01' },
 		{ name: 'host_name',        label: 'Host Name',                 type: 'text',     required: true,  placeholder: 'e.g. web-01' },
 		{ name: 'instance_type',    label: 'Instance Type',             type: 'select',   required: true,  options: INSTANCE_TYPES.map((t) => t.value) },
-		{ name: 'image_id',         label: 'Image ID',                  type: 'text',     required: false, placeholder: 'e.g. ubuntu_22_04_x64_20G_alibase' },
+		{ name: 'image_id',         label: 'Image ID',                  type: 'text',     required: false, placeholder: 'e.g. centos_7_9_x86_64_20G_alibase_20240802.vhd' },
 		{ name: 'system_disk_size', label: 'System Disk Size (GB)',     type: 'number',   required: false, default: 40 },
 		{ name: 'bandwidth',        label: 'Internet Bandwidth (Mbps)', type: 'number',   required: false, default: 5 }
 	],

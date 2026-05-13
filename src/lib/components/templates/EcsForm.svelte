@@ -7,10 +7,25 @@
 	import SelectField from '$lib/components/ui/SelectField.svelte';
 	import TextareaField from '$lib/components/ui/TextareaField.svelte';
 	import {
-		INSTANCE_FAMILIES, INSTANCE_TYPES, DISK_CATEGORIES,
-		OS_VERSIONS, IMAGE_IDS, 		defaultEcsForm, generateEcsJson, sanitizeLogicalName, coerceDjezzyInstanceTypeFormValue
+		INSTANCE_FAMILIES,
+		INSTANCE_TYPES,
+		DISK_CATEGORIES,
+		defaultEcsForm,
+		generateEcsJson,
+		sanitizeLogicalName,
+		coerceDjezzyInstanceTypeFormValue,
+		validateEcsVncAdminFields,
+		validateDjezzyInstancePasswordPolicy
 	} from '$lib/utils/ecs-template.js';
 	import type { EcsFormState } from '$lib/utils/ecs-template.js';
+	import {
+		OS_FAMILY_KEYS,
+		listVersionKeys,
+		listImages,
+		defaultImageIdFor,
+		familyLabel,
+		mergeEcsOsIntoState
+	} from '$lib/utils/djezzy-operating-systems.js';
 	import type { VpcTemplateSummary, VpcTemplateRef } from '$lib/utils/vpc-template.js';
 	import type { SecurityGroupTemplateSummary, SecurityGroupTemplateRef } from '$lib/utils/security-group-template.js';
 	import type { VSwitchTemplateSummary, VSwitchTemplateRef } from '$lib/utils/vswitch-template.js';
@@ -38,7 +53,22 @@
 		initialPublic?: boolean;
 	} = $props();
 
-	let s = $state<EcsFormState>({ ...defaultEcsForm(), ...(initialState ?? {}) });
+	function buildInitialEcsState(): EcsFormState {
+		let merged: Record<string, unknown> = { ...defaultEcsForm(), ...(initialState ?? {}) };
+		if (browser && !initialState) {
+			const cached = sessionStorage.getItem('infracode:ecs-create-state');
+			if (cached) {
+				try {
+					merged = { ...merged, ...JSON.parse(cached) };
+				} catch {
+					// Ignore invalid session cache.
+				}
+			}
+		}
+		return mergeEcsOsIntoState(merged) as unknown as EcsFormState;
+	}
+
+	let s = $state<EcsFormState>(buildInitialEcsState());
 
 	// Live JSON preview — updates on every state change
 	$effect(() => {
@@ -68,17 +98,17 @@
 			s.instance_type = coerceDjezzyInstanceTypeFormValue(s.instance_type);
 		}
 	});
-	let osVersions     = $derived(OS_VERSIONS[s.os_type] ?? []);
+	let osVersionKeys = $derived(listVersionKeys(s.os_family));
+	let osImages = $derived(listImages(s.os_family, s.os_version));
 
-	// Password must be 8-30 chars with at least 3 of: uppercase, lowercase, digits, symbols
-	function validatePassword(pwd: string): string {
-		if (!pwd) return '';
-		if (pwd.length < 8 || pwd.length > 30) return 'Must be 8–30 characters';
-		const types = [/[A-Z]/, /[a-z]/, /[0-9]/, /[!@#$%^&*()\-_=+[\]{};:'",.<>?/\\|`~]/ ]
-			.filter((r) => r.test(pwd)).length;
-		if (types < 3) return 'Use at least 3 of: uppercase, lowercase, digits, symbols';
-		return '';
+	// Password must match Djezzy ROS rules (see ensureDjezzyRosInstancePassword / Parameter.Password)
+	function ecsLoginPasswordError(pwd: string): string {
+		const p = (pwd ?? '').trim();
+		if (!p) return 'Password is required.';
+		return validateDjezzyInstancePasswordPolicy(pwd);
 	}
+
+	let vncAdminFieldErrors = $derived(validateEcsVncAdminFields(s));
 
 	let errors = $derived({
 		resource_logical_name:
@@ -92,11 +122,14 @@
 		system_disk_size: s.system_disk_size < 40 ? 'Minimum 40 GB' : '',
 		quantity:         s.quantity < 1 ? 'Minimum is 1' : '',
 		public_bandwidth: s.allocate_public_ip && s.public_bandwidth < 1 ? 'Minimum 1 Mbps' : '',
-		password:         s.login_method === 'Password' ? validatePassword(s.password) : '',
+		password:         s.login_method === 'Password' ? ecsLoginPasswordError(s.password) : '',
 		confirm_password:
 			s.login_method === 'Password' && s.password && s.password !== s.confirm_password
 				? 'Passwords do not match'
-				: ''
+				: '',
+		vnc_password: vncAdminFieldErrors.vnc_password,
+		admin_user: vncAdminFieldErrors.admin_user,
+		admin_password: vncAdminFieldErrors.admin_password
 	});
 
 	// Expose form-level error state to parent so it can disable submit
@@ -112,20 +145,22 @@
 		if (types.length > 0) s.instance_type = types[0].value;
 	}
 
-	function onOsTypeChange(e: Event) {
-		const type = (e.target as HTMLSelectElement).value as 'Linux' | 'Windows';
-		s.os_type = type;
-		const versions = OS_VERSIONS[type];
-		if (versions.length > 0) {
-			s.os_version = versions[0];
-			s.image_id = IMAGE_IDS[versions[0]] ?? '';
-		}
+	function onOsFamilyChange(e: Event) {
+		const family = (e.target as HTMLSelectElement).value;
+		s.os_family = family;
+		const vkeys = listVersionKeys(family);
+		s.os_version = vkeys[0] ?? s.os_version;
+		s.image_id = defaultImageIdFor(s.os_family, s.os_version);
 	}
 
-	function onOsVersionChange(e: Event) {
-		const version = (e.target as HTMLSelectElement).value;
-		s.os_version = version;
-		s.image_id = IMAGE_IDS[version] ?? s.image_id;
+	function onOsVersionKeyChange(e: Event) {
+		const vk = (e.target as HTMLSelectElement).value;
+		s.os_version = vk;
+		s.image_id = defaultImageIdFor(s.os_family, vk);
+	}
+
+	function onCatalogImageChange(e: Event) {
+		s.image_id = (e.target as HTMLSelectElement).value;
 	}
 
 	function addDisk()           { s.data_disks.push({ category: 'cloud_sperf', size: 100 }); }
@@ -276,25 +311,16 @@
 		}
 	});
 
-	if (browser && !initialState) {
-		const cached = sessionStorage.getItem('infracode:ecs-create-state');
-		if (cached) {
-			try {
-				s = { ...s, ...JSON.parse(cached) };
-			} catch {
-				// Ignore invalid session cache.
-			}
-		}
-	}
-
 	// Password show/hide
 	let showPwd  = $state(false);
 	let showPwd2 = $state(false);
+	let showVncPwd = $state(false);
+	let showAdminPwd = $state(false);
 
 	// Password strength (0–4 = number of character types present)
 	let pwdStrength = $derived(
 		s.login_method === 'Password' && s.password
-			? [/[A-Z]/, /[a-z]/, /[0-9]/, /[!@#$%^&*()\-_=+[\]{};:'",.<>?/\\|`~]/]
+			? [/[A-Z]/, /[a-z]/, /[0-9]/, /[!@$%^&*()\-=+]/]
 				.filter((r) => r.test(s.password)).length
 			: 0
 	);
@@ -304,7 +330,7 @@
 		const u   = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 		const l   = 'abcdefghjkmnpqrstuvwxyz';
 		const d   = '23456789';
-		const sym = '@#$!%&*';
+		const sym = '!@%^&*()-=+';
 		const pick = (src: string) => src[Math.floor(Math.random() * src.length)];
 		const all = u + l + d + sym;
 		const chars = [pick(u), pick(u), pick(l), pick(l), pick(d), pick(d), pick(sym)];
@@ -312,12 +338,38 @@
 		return chars.sort(() => Math.random() - 0.5).join('');
 	}
 
+	/** 8 alphanumeric chars — safe for VNC / single-quoted shell fragments. */
+	function generateVncPassword8(): string {
+		const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+		let out = '';
+		for (let i = 0; i < 8; i++) {
+			out += chars[Math.floor(Math.random() * chars.length)];
+		}
+		return out;
+	}
+
 	let suggestedPasswords = $state<string[]>([]);
 	let showSuggestions    = $state(false);
+
+	let suggestedVncPasswords = $state<string[]>([]);
+	let showVncSuggestions    = $state(false);
+
+	let suggestedAdminPasswords = $state<string[]>([]);
+	let showAdminSuggestions    = $state(false);
 
 	function openSuggestions() {
 		suggestedPasswords = [generatePassword(), generatePassword(), generatePassword()];
 		showSuggestions = true;
+	}
+
+	function openVncSuggestions() {
+		suggestedVncPasswords = [generateVncPassword8(), generateVncPassword8(), generateVncPassword8()];
+		showVncSuggestions = true;
+	}
+
+	function openAdminPasswordSuggestions() {
+		suggestedAdminPasswords = [generatePassword(), generatePassword(), generatePassword()];
+		showAdminSuggestions = true;
 	}
 
 	function applySuggestion(pwd: string) {
@@ -325,6 +377,17 @@
 		s.confirm_password = pwd;
 		showSuggestions = false;
 		showPwd = true;
+	}
+
+	function applyVncSuggestion(pwd: string) {
+		s.vnc_password = pwd;
+		showVncSuggestions = false;
+	}
+
+	function applyAdminPasswordSuggestion(pwd: string) {
+		s.admin_password = pwd;
+		showAdminSuggestions = false;
+		showAdminPwd = true;
 	}
 
 </script>
@@ -548,41 +611,59 @@
 					</select>
 				</div>
 				<div>
-					<label for="os_type" class="block text-sm font-medium text-gray-700 mb-1.5">OS Type</label>
+					<label for="os_family" class="block text-sm font-medium text-gray-700 mb-1.5">OS family</label>
 					<select
-						id="os_type"
-						name="os_type"
-						value={s.os_type}
-						onchange={onOsTypeChange}
+						id="os_family"
+						name="os_family"
+						value={s.os_family}
+						onchange={onOsFamilyChange}
 						class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
 					>
-						<option value="Linux">Linux</option>
-						<option value="Windows">Windows</option>
+						{#each OS_FAMILY_KEYS as fam}
+							<option value={fam}>{familyLabel(fam)}</option>
+						{/each}
 					</select>
 				</div>
 			</div>
 
-			<div>
-				<label for="os_version" class="block text-sm font-medium text-gray-700 mb-1.5">OS Version</label>
-				<select
-					id="os_version"
-					name="os_version"
-					value={s.os_version}
-					onchange={onOsVersionChange}
-					class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
-				>
-					{#each osVersions as v}
-						<option value={v}>{v}</option>
-					{/each}
-				</select>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label for="os_version" class="block text-sm font-medium text-gray-700 mb-1.5">OS version</label>
+					<select
+						id="os_version"
+						name="os_version"
+						value={s.os_version}
+						onchange={onOsVersionKeyChange}
+						class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
+					>
+						{#each osVersionKeys as vk}
+							<option value={vk}>{vk}</option>
+						{/each}
+					</select>
+				</div>
+				{#if osImages.length > 1}
+					<div>
+						<label for="catalog_image" class="block text-sm font-medium text-gray-700 mb-1.5">Catalog image</label>
+						<select
+							id="catalog_image"
+							value={s.image_id}
+							onchange={onCatalogImageChange}
+							class="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
+						>
+							{#each osImages as img}
+								<option value={img.image_id}>{img.name}</option>
+							{/each}
+						</select>
+					</div>
+				{/if}
 			</div>
 
 			<TextField
 				name="image_id"
 				label="Image ID"
-				placeholder="e.g. centos_7_9_x64_20G_alibase"
+				placeholder="e.g. centos_7_9_x86_64_20G_alibase_20240802.vhd"
 				bind:value={s.image_id}
-				hint="Auto-filled from OS Version. Override for custom/shared images."
+				hint="Djezzy public catalog id (see console). Adjust for custom/shared images."
 				required
 			/>
 
@@ -882,7 +963,8 @@
 			{#if s.login_method === 'Password'}
 				<div class="space-y-3 p-3 bg-amber-50 rounded-lg border border-amber-100">
 					<p class="text-xs text-amber-700 font-medium">
-						8–30 characters with at least 3 of: uppercase, lowercase, digits, symbols.
+						8–30 characters; must include uppercase, lowercase, digit, and special character
+						<span class="font-mono">(!@$%^&*()-=+)</span> (no underscore).
 					</p>
 
 					<!-- Password field -->
@@ -983,6 +1065,7 @@
 						<div class="relative">
 							<input
 								id="ecs_confirm_password"
+								name="ecs_confirm_password"
 								type={showPwd2 ? 'text' : 'password'}
 								placeholder="Repeat password"
 								bind:value={s.confirm_password}
@@ -1011,6 +1094,176 @@
 			{:else}
 				<p class="text-xs text-gray-400 italic px-1">Login credentials will be configured after deployment.</p>
 			{/if}
+
+			<div class="mt-5 pt-5 border-t border-dashed border-gray-200 space-y-4 font-['DM_Sans',system-ui,sans-serif]">
+				<p class="text-sm font-semibold text-[#8B1A1A] tracking-tight">Administrator &amp; VNC (ROS UserData)</p>
+				<p class="text-xs text-gray-500">
+					These values populate <span class="font-mono">VncPassword</span>, <span class="font-mono">AdminUser</span>, and
+					<span class="font-mono">AdminPassword</span> parameters and the instance <span class="font-mono">UserData</span> script.
+				</p>
+
+				<div>
+					<div class="flex items-center justify-between mb-1.5">
+						<label for="vnc_password" class="block text-sm font-medium text-gray-700">
+							VNC password <span class="text-[#8B1A1A]">*</span>
+						</label>
+						<div class="flex items-center gap-3 shrink-0">
+							<span class="text-xs tabular-nums text-gray-500" aria-live="polite">
+								{(s.vnc_password ?? '').length}/8
+							</span>
+							<button
+								type="button"
+								onclick={openVncSuggestions}
+								class="flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-medium"
+							>
+								<Wand2 size={11} /> Suggest password
+							</button>
+						</div>
+					</div>
+					<div class="relative">
+						<input
+							id="vnc_password"
+							name="vnc_password"
+							type={showVncPwd ? 'text' : 'password'}
+							minlength="8"
+							maxlength="8"
+							placeholder="8 caractères exactement"
+							bind:value={s.vnc_password}
+							autocomplete="new-password"
+							class="w-full px-3 py-2.5 pr-10 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-brand/30
+								{errors.vnc_password ? 'border-red-300 bg-red-50' : 'border-gray-200 focus:border-brand'}"
+						/>
+						<button
+							type="button"
+							onclick={() => { showVncPwd = !showVncPwd; }}
+							class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+							tabindex="-1"
+							aria-label={showVncPwd ? 'Hide VNC password' : 'Show VNC password'}
+						>
+							{#if showVncPwd}<EyeOff size={15} />{:else}<Eye size={15} />{/if}
+						</button>
+					</div>
+					{#if showVncSuggestions}
+						<div class="mt-2 p-2.5 bg-white rounded-lg border border-indigo-100 shadow-sm">
+							<p class="text-xs text-gray-500 mb-2">8 characters — click to use:</p>
+							<div class="flex flex-col gap-1.5">
+								{#each suggestedVncPasswords as pwd}
+									<button
+										type="button"
+										onclick={() => applyVncSuggestion(pwd)}
+										class="flex items-center justify-between w-full px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 transition-colors text-left"
+									>
+										<span class="text-xs font-mono text-indigo-800">{pwd}</span>
+										<span class="text-[10px] text-indigo-500 ml-2 shrink-0">Use</span>
+									</button>
+								{/each}
+							</div>
+							<div class="flex items-center justify-between mt-2">
+								<button
+									type="button"
+									onclick={openVncSuggestions}
+									class="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600"
+								>
+									<RefreshCw size={10} /> Regenerate
+								</button>
+								<button
+									type="button"
+									onclick={() => { showVncSuggestions = false; }}
+									class="text-xs text-gray-400 hover:text-gray-600"
+								>
+									Close
+								</button>
+							</div>
+						</div>
+					{/if}
+					{#if errors.vnc_password}
+						<p class="mt-1.5 text-xs text-red-600">{errors.vnc_password}</p>
+					{/if}
+				</div>
+
+				<TextField
+					name="admin_user"
+					label="Admin username"
+					placeholder="djezzy-admin"
+					bind:value={s.admin_user}
+					error={errors.admin_user}
+					hint="Letters, digits, and hyphens only (no spaces). Default: djezzy-admin."
+					required
+				/>
+
+				<div>
+					<div class="flex items-center justify-between mb-1.5">
+						<label for="admin_password" class="block text-sm font-medium text-gray-700">
+							Admin password <span class="text-[#8B1A1A]">*</span>
+						</label>
+						<button
+							type="button"
+							onclick={openAdminPasswordSuggestions}
+							class="flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-medium"
+						>
+							<Wand2 size={11} /> Suggest password
+						</button>
+					</div>
+					<div class="relative">
+						<input
+							id="admin_password"
+							name="admin_password"
+							type={showAdminPwd ? 'text' : 'password'}
+							placeholder="Minimum 8 characters"
+							bind:value={s.admin_password}
+							autocomplete="new-password"
+							minlength="8"
+							class="w-full px-3 py-2.5 pr-10 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-brand/30
+								{errors.admin_password ? 'border-red-300 bg-red-50' : 'border-gray-200 focus:border-brand'}"
+						/>
+						<button
+							type="button"
+							onclick={() => { showAdminPwd = !showAdminPwd; }}
+							class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+							tabindex="-1"
+							aria-label={showAdminPwd ? 'Hide admin password' : 'Show admin password'}
+						>
+							{#if showAdminPwd}<EyeOff size={15} />{:else}<Eye size={15} />{/if}
+						</button>
+					</div>
+					{#if showAdminSuggestions}
+						<div class="mt-2 p-2.5 bg-white rounded-lg border border-indigo-100 shadow-sm">
+							<p class="text-xs text-gray-500 mb-2">Click a suggestion to use it:</p>
+							<div class="flex flex-col gap-1.5">
+								{#each suggestedAdminPasswords as pwd}
+									<button
+										type="button"
+										onclick={() => applyAdminPasswordSuggestion(pwd)}
+										class="flex items-center justify-between w-full px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 transition-colors text-left"
+									>
+										<span class="text-xs font-mono text-indigo-800">{pwd}</span>
+										<span class="text-[10px] text-indigo-500 ml-2 shrink-0">Use</span>
+									</button>
+								{/each}
+							</div>
+							<div class="flex items-center justify-between mt-2">
+								<button
+									type="button"
+									onclick={openAdminPasswordSuggestions}
+									class="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600"
+								>
+									<RefreshCw size={10} /> Regenerate
+								</button>
+								<button
+									type="button"
+									onclick={() => { showAdminSuggestions = false; }}
+									class="text-xs text-gray-400 hover:text-gray-600"
+								>
+									Close
+								</button>
+							</div>
+						</div>
+					{/if}
+					{#if errors.admin_password}
+						<p class="mt-1.5 text-xs text-red-600">{errors.admin_password}</p>
+					{/if}
+				</div>
+			</div>
 		</div>
 	</section>
 
@@ -1040,7 +1293,7 @@
 						placeholder="#!/bin/bash&#10;yum update -y&#10;# your bootstrap script here"
 						rows={5}
 						bind:value={s.user_data}
-						hint="Executed on first boot via cloud-init"
+						hint="When enabled, this script is prepended to the admin/VNC bootstrap UserData (Fn::Join) in the generated template."
 					/>
 				{/if}
 			</div>

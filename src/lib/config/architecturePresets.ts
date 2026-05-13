@@ -51,7 +51,9 @@ export const DEFAULT_CONFIGS: Record<ServiceType, Record<string, unknown>> = {
 		period:               1,
 		auto_renew:           false,
 		instance_type:        'ecs.s7-k-c1m2.large#2x4',
-		image_id:             'centos_7_9_x64_20G_alibase',
+		os_family:            'CentOS',
+		os_version:           '7.9',
+		image_id:             'centos_7_9_x86_64_20G_alibase_20240802.vhd',
 		system_disk_category: 'cloud_sperf',
 		system_disk_size:     40,
 		data_disks:           [],
@@ -193,15 +195,15 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'WebServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'web-server-01', host_name: 'web-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'web-server-01', host_name: 'web-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x86_64_20G_alibase_20240802.vhd', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			},
 			{
 				type: 'ECS', logicalName: 'WebServer2', displayName: 'ECS 2', required: false, countIndex: 2,
-				defaultConfig: { instance_name: 'web-server-02', host_name: 'web-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'web-server-02', host_name: 'web-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x86_64_20G_alibase_20240802.vhd', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			},
 			{
 				type: 'ECS', logicalName: 'WebServer3', displayName: 'ECS 3', required: false, countIndex: 3,
-				defaultConfig: { instance_name: 'web-server-03', host_name: 'web-server-03', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'web-server-03', host_name: 'web-server-03', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x86_64_20G_alibase_20240802.vhd', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS', 'VSwitch'],
@@ -236,11 +238,11 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'AppServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'app-server-01', host_name: 'app-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'app-server-01', host_name: 'app-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x86_64_20G_alibase_20240802.vhd', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			},
 			{
 				type: 'ECS', logicalName: 'AppServer2', displayName: 'ECS 2', required: false, countIndex: 2,
-				defaultConfig: { instance_name: 'app-server-02', host_name: 'app-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'app-server-02', host_name: 'app-server-02', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x86_64_20G_alibase_20240802.vhd', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS'],
@@ -279,7 +281,7 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'BaseServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'base-server-01', host_name: 'base-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'base-server-01', host_name: 'base-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m2.large#2x4', image_id: 'centos_7_9_x86_64_20G_alibase_20240802.vhd', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS'],
@@ -322,7 +324,7 @@ export const ARCHITECTURE_PRESETS: ArchitecturePreset[] = [
 			},
 			{
 				type: 'ECS', logicalName: 'PrivateServer1', displayName: 'ECS 1', required: true, countIndex: 1,
-				defaultConfig: { instance_name: 'private-server-01', host_name: 'private-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x64_20G_alibase', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
+				defaultConfig: { instance_name: 'private-server-01', host_name: 'private-server-01', billing_method: 'PostPaid', instance_type: 'ecs.s7-k-c1m1.small#2x2', image_id: 'centos_7_9_x86_64_20G_alibase_20240802.vhd', system_disk_category: 'cloud_sperf', system_disk_size: 40, allocate_public_ip: false }
 			}
 		],
 		scalableTypes: ['ECS'],
